@@ -166,7 +166,7 @@
     "#web-server-labels": "./bin/localization/web-server-labels.json"
   },
   "dependencies": {
-    "@alpinejs/csp": "3.17.5",
+    "@alpinejs/csp": "3.17.6",
     "@ti-engine/core": ">=1.22.0",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
