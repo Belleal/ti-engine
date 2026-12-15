@@ -69,7 +69,9 @@ function tabListOf( keys, open ) {
  * @private
  */
 function keyOn( key, list, modifiers = {} ) {
-    const tab = { closest: ( selector ) => ( selector === "[role='tablist']" ) ? list : null };
+    // A tab is always in a list; one the test does not watch has no tabs to focus.
+    const owner = list || { querySelector: () => null };
+    const tab = { closest: ( selector ) => ( selector === "[role='tablist']" ) ? owner : null };
     return {
         key: key,
         ...modifiers,
@@ -150,6 +152,21 @@ describe( "tiToolbox.onTabListKey (1.64.0, CA-620)", () => {
         event.currentTarget = { closest: () => null };
         toolbox().onTabListKey( event, KEYS, "details", ( next ) => tabList.open( next ) );
         assert.equal( tabList.focused(), "career" );
+    } );
+
+    it( "leaves a key pressed in the text box beside the tabs to the box, when the handler is bound on the field holding both", () => {
+        const tabList = tabListOf( KEYS, "details" );
+        const chosen = [];
+        for ( const key of [ "ArrowLeft", "ArrowRight", "Home", "End" ] ) {
+            const event = keyOn( key, tabList.list );
+            // The text box: no tab list above it. The handler is the field's, so it hears the box's keys.
+            event.target = { closest: () => null };
+            event.currentTarget = { closest: () => null };
+            assert.equal( toolbox().onTabListKey( event, KEYS, "details", ( next ) => chosen.push( next ) ), undefined, key );
+            assert.equal( event.defaultPrevented, false, `${ key } kept from the caret` );
+        }
+        assert.deepEqual( chosen, [] );
+        assert.equal( tabList.focused(), null );
     } );
 
     it( "reads a tab it does not know as the first, and does nothing for a list with no tabs", () => {

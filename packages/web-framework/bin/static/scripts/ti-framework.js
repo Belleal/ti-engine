@@ -516,6 +516,8 @@ const configureToolbox = () => {
          * previous tab, the last wrapping to the first, and Home and End to the first and the last. Each opens the tab it
          * reaches, as a click does, and takes the focus with it. Any other key, and any key held with Alt, Ctrl, Cmd or
          * Shift, is left to the browser, so Tab goes on into the panel and Alt with an arrow still goes Back or Forward.
+         * So is a key pressed anywhere but in the tab list: the handler may be bound on a field holding both the list and
+         * its text box, and the box's arrows move its caret.
          * <br/>
          * The focus goes to the tab marked `aria-selected="true"` once the list has redrawn, found from the list the
          * event came from: the tab that had the focus may not survive the redraw (an `x-for` over the tabs), so it is
@@ -545,12 +547,16 @@ const configureToolbox = () => {
             if ( !Object.hasOwn( targets, event.key ) ) {
                 return undefined;
             }
+            // Only a key pressed in the tab list. A handler bound above the list, on a field that holds it and its text
+            // box, hears the box's keys too, and took an arrow meant for the caret: the caret stood still and the
+            // language changed. `closest` looks upward from the element the key was pressed on, so it finds the list
+            // from a tab and nothing from the box.
+            const tabList = ( event.target && typeof event.target.closest === "function" ) ? event.target.closest( "[role='tablist']" ) : null;
+            if ( !tabList ) {
+                return undefined;
+            }
             event.preventDefault();
             const next = list[ targets[ event.key ] ];
-            // From the tab the key was pressed on, then from the element the handler is bound to: `closest` looks only
-            // upward, so a handler bound above the list (on a field holding it) finds it only through the tab.
-            const listAbove = ( element ) => ( element && typeof element.closest === "function" ) ? element.closest( "[role='tablist']" ) : null;
-            const tabList = listAbove( event.target ) || listAbove( event.currentTarget );
             choose( next );
             const focusChosen = () => {
                 const tab = tabList ? tabList.querySelector( "[role='tab'][aria-selected='true']" ) : null;

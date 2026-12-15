@@ -127,6 +127,13 @@ describe( "the shared components in ti-framework.css", () => {
         assert.match( parts, /\.ti-action-bar\.is-dirty \.ti-action-bar-status/, "the action bar's unsaved state" );
     } );
 
+    it( "keeps a page head's actions inside the head, so they wrap rather than run past it", () => {
+        // `flex: none` keeps the group's own width: two 190px controls ran to 392px in a 350px head (Chromium, measured).
+        const rule = parts.match( /\.ti-page-head-actions \{([^}]*)\}/ );
+        assert.ok( rule, "the actions rule" );
+        assert.match( rule[ 1 ], /max-width: 100%/ );
+    } );
+
     it( "draws the screen parts in tokens only: every size of type, space and radius, a 1 or 2px hairline aside", () => {
         const literal = declarations( parts )
             .filter( ( [ , property ] ) => SCALE_PROPERTIES.test( property ) )

@@ -48,7 +48,8 @@ And:
   next or previous tab, wrapping, Home and End to the first and last; each opens the tab it reaches and takes the focus
   with it (the tab marked `aria-selected="true"` once the list has redrawn, found from the tab the key was pressed on).
   Any other key, and any key held with Alt, Ctrl, Cmd or Shift, is left to the browser: Alt with an arrow is Back or
-  Forward.
+  Forward. So is a key pressed outside the tab list: a handler bound on a field that holds the tabs and the text box
+  hears the box's keys, and must leave its arrows to the caret.
 - **`tiToolbox.languageTabs( { languages, shown, stateOf, panelId, codeOf } )`**: one tab a language, each with its
   `id`, `aria-controls`, `aria-selected`, `tabindex` and classes, so a screen draws the language tabs from one
   definition.
@@ -116,3 +117,8 @@ allowlist of them.
   joined tab in the error colour, day cards on a container query, the counts in the skill and the part count; declined:
   the data grid's `--ti-grid-cols` default (pre-existing, documented on the part instead), and limiting the 1-2px
   allowance to borders (2.2).
+- 2026-12-15, CodeRabbit on PR #233 (2 findings, both fixed, each with a test that fails without it): the page head's
+  action group ran past a narrow head (two 190px controls made it 392px wide in a 350px head, measured in Chromium; now
+  `max-width: 100%`, so they wrap inside it: 350px, one under the other); and `onTabListKey`, bound on a field holding
+  the tabs and its text box, took the box's arrows from the caret (now it answers only a key pressed inside the tab
+  list).

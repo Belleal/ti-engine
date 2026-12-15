@@ -10,7 +10,7 @@ This document will contain the list of changes made to the framework. The format
   a module screen with no framework part to reach for borrowed another screen's classes. Eleven parts join the shared
   section at the end of `ti-framework.css`, each with its markup in the comment above its rules:
   * **page head with actions**: `.ti-page-head-text`, `.ti-page-head-actions` (a head holding them is a row; they drop
-    under the text when it runs out) and `.ti-page-help`;
+    under the text when it runs out, and wrap inside a head too narrow for them side by side) and `.ti-page-help`;
   * **toolbar**: `.ti-toolbar` (`.ruled`), `-group`, `-label`, `-search`, `-end`, `-count`, every control 32px tall;
   * **tabs**: `.ti-tabs` (`.flush`), `.ti-tab`, `.ti-tab-count`, drawn from `aria-selected`;
   * **setting rows**: `.ti-settings`, `.ti-setting` (`.stacked`), `-text`, `-label`, `-desc`, `-control`, stacked in a
@@ -37,7 +37,8 @@ This document will contain the list of changes made to the framework. The format
   * and **the action bar's unsaved state**, `.ti-action-bar.is-dirty`.
 * feat(web-framework): **`tiToolbox.onTabListKey( event, keys, current, choose )`**, the keys a tab list answers (the
   arrows, wrapping, Home and End, each opening the tab it reaches and focusing it after the redraw; any other key left to
-  the browser, as is any key held with Alt, Ctrl, Cmd or Shift, so Alt with an arrow still goes Back or Forward), and
+  the browser, as is any key held with Alt, Ctrl, Cmd or Shift, so Alt with an arrow still goes Back or Forward, and any
+  key pressed outside the tab list, so a handler bound on a field leaves its text box's arrows to the caret), and
   **`tiToolbox.languageTabs( { languages, shown, stateOf, panelId, codeOf } )`**, the language tabs on
   a field as plain values a CSP template binds.
 * style(web-framework): **the shared section's type sizes are on the scale**: the stat's figure 21 → 22px

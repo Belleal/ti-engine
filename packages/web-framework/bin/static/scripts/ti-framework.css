@@ -4682,7 +4682,9 @@ html.ti-busy .ti-busy-indicator-glyph {
     gap: var(--s-4) var(--s-5);
 }
 .ti-page-head-text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--s-1); min-width: 0; }
-.ti-page-head-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+/* Never wider than the head: `flex: none` keeps the group's own width, so two controls that each fit the head but not
+   side by side ran past it (392px in a 350px head, measured) instead of wrapping inside the group. */
+.ti-page-head-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--s-3); max-width: 100%; }
 .ti-page-help {
     display: inline-flex;
     align-items: center;
