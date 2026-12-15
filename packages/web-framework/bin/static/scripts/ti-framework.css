@@ -3716,9 +3716,14 @@ html.ti-busy .ti-busy-indicator-glyph {
    tag variants, segmented control, filter chip, danger buttons,
    drawer, outlined status pill, banner, kbd, sticky action bar,
    compact empty state, sidebar counter.
+   And the screen parts (1.64.0, CA-620), at the end: page head
+   with actions, toolbar, tabs, setting rows, list-editor rows,
+   form issues, language tabs, period and week grid, day cards,
+   person chip, request row, and the action bar's unsaved state.
    Theme-agnostic: they read framework tokens only. They come
    last in this file, so they extend the rules above for
-   .ti-btn, .ti-tag, .ti-status-pill and .ti-empty-state.
+   .ti-btn, .ti-tag, .ti-status-pill, .ti-empty-state,
+   .ti-page-head and .ti-data-grid.
    ============================================================ */
 
 :root {
@@ -3728,6 +3733,12 @@ html.ti-busy .ti-busy-indicator-glyph {
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
     --font-display: var(--font-sans);
     --font-brand: var(--font-display);
+    /* A field's colours, as .ti-input draws them, for a part that joins a field (the language tab shown). An
+       application that draws its fields in other colours sets these beside its own .ti-input rule (1.64.0). */
+    --ti-field-bg: var(--bg-surface);
+    --ti-field-border: var(--border);
+    --ti-field-border-hover: var(--border-strong);
+    --ti-field-border-focus: var(--accent);
 }
 
 /* ---------- Tones ----------
@@ -3832,7 +3843,7 @@ html.ti-busy .ti-busy-indicator-glyph {
 }
 .ti-stat-value {
     font-family: var(--font-display);
-    font-size: 21px;
+    font-size: var(--fs-xl);
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -4057,8 +4068,8 @@ html.ti-busy .ti-busy-indicator-glyph {
     letter-spacing: 0.14em;
     color: var(--fg-tertiary);
 }
-.ti-drawer-title { margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 400; letter-spacing: -0.01em; }
-.ti-drawer-sub { font-size: 12.5px; color: var(--fg-secondary); }
+.ti-drawer-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 400; letter-spacing: -0.01em; }
+.ti-drawer-sub { font-size: var(--fs-sm); color: var(--fg-secondary); }
 .ti-drawer-body {
     flex: 1 1 auto;
     display: flex;
@@ -4105,7 +4116,7 @@ html.ti-busy .ti-busy-indicator-glyph {
     background: var(--tone-soft, var(--accent-soft));
 }
 .ti-banner-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.ti-banner-title { font-size: 14px; font-weight: 600; color: var(--fg-primary); }
+.ti-banner-title { font-size: var(--fs-md); font-weight: 600; color: var(--fg-primary); }
 .ti-banner-desc { font-size: var(--fs-base); line-height: 1.5; color: var(--fg-secondary); }
 /* 360px: at 300 a 20% share was narrower than a long label and broke it in two (measured, CA-334). */
 .ti-banner-aside { flex: 0 1 360px; min-width: 0; }
@@ -4184,7 +4195,7 @@ html.ti-busy .ti-busy-indicator-glyph {
     background: var(--sidebar-accent);
     color: var(--sidebar-accent-fg, var(--fg-primary));
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: var(--fs-xxs);
     font-weight: 600;
 }
 .ti-application.collapsed .ti-sidebar-item-badge {
@@ -4234,7 +4245,7 @@ html.ti-busy .ti-busy-indicator-glyph {
 .ti-whats-new-heading {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     color: var(--fg-primary);
 }
@@ -4507,7 +4518,7 @@ html.ti-busy .ti-busy-indicator-glyph {
 .ti-feedback-sent-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     color: var(--fg-primary);
 }
@@ -4654,4 +4665,560 @@ html.ti-busy .ti-busy-indicator-glyph {
     .ti-feedback-item {
         padding: 14px 16px;
     }
+}
+
+/* ---------- Page head with actions (1.64.0, CA-620) ----------
+   The head every screen opens with: the eyebrow, the title and a one-line subtitle on the left, and on the right the
+   screen's one primary action and its help link, level with the subtitle. A head holding actions turns into a row; the
+   actions drop under the text when the row runs out of room.
+   <header class="ti-page-head">
+     <div class="ti-page-head-text"><div class="ti-page-eyebrow">…</div><h1 class="ti-page-title">…</h1><p class="ti-page-subtitle">…</p></div>
+     <div class="ti-page-head-actions"><a class="ti-page-help" href="…"><span class="ti-icon help-circle sm" aria-hidden="true"></span>Help</a><button class="ti-btn primary">…</button></div>
+   </header> */
+.ti-page-head:has( > .ti-page-head-actions ) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-4) var(--s-5);
+}
+.ti-page-head-text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--s-1); min-width: 0; }
+/* Never wider than the head: `flex: none` keeps the group's own width, so two controls that each fit the head but not
+   side by side ran past it (392px in a 350px head, measured) instead of wrapping inside the group. */
+.ti-page-head-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--s-3); max-width: 100%; }
+.ti-page-help {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-2);
+    border-radius: var(--r-sm);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-decoration: none;
+}
+.ti-page-help:hover { background: var(--bg-tint); color: var(--fg-primary); }
+.ti-page-help:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* ---------- Toolbar (1.64.0, CA-620) ----------
+   The view switch, filters and search for what is below it, in one row that wraps. A group pairs a small label with
+   its control; the end holds a count and a secondary action, pushed right. Every control in it is 32px tall, the
+   segmented control's and the chip's height. On a card of its own, or `.ruled` at the top of a card, over the rows
+   it filters.
+   <div class="ti-toolbar ruled">
+     <div class="ti-toolbar-group"><span class="ti-toolbar-label" id="…">Status</span><div class="ti-segmented" role="group" aria-labelledby="…">…</div></div>
+     <label class="ti-toolbar-search"><span class="ti-icon search sm" aria-hidden="true"></span><input class="ti-input" type="search" aria-label="…"></label>
+     <div class="ti-toolbar-end"><span class="ti-toolbar-count">12 people</span></div>
+   </div> */
+.ti-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-3) var(--s-5);
+    min-width: 0;
+}
+.ti-toolbar.ruled { border-bottom: 1px solid var(--border); }
+.ti-toolbar-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+.ti-toolbar-label {
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--fg-tertiary);
+    white-space: nowrap;
+}
+.ti-toolbar .ti-select { width: auto; min-width: 180px; max-width: 100%; height: 32px; }
+.ti-toolbar-search { position: relative; display: flex; flex: 1 1 240px; align-items: center; max-width: 380px; min-width: 0; }
+.ti-toolbar-search > .ti-icon { position: absolute; left: var(--s-3); color: var(--fg-tertiary); pointer-events: none; }
+.ti-toolbar-search > .ti-input { height: 32px; padding-left: calc(var(--s-3) * 3); }
+.ti-toolbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-left: auto; }
+.ti-toolbar-count { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg-tertiary); white-space: nowrap; }
+
+/* ---------- Tabs (1.64.0, CA-620) ----------
+   Views of one record or one screen, in the WAI-ARIA tabs pattern: only the open tab is a Tab stop, the arrows, Home and
+   End move between them (tiToolbox.onTabListKey), and aria-selected draws the open one. Inside a card the list takes
+   the card's inset; `.flush` sets it on the page, under the page head.
+   <div class="ti-tabs" role="tablist" aria-label="…">
+     <button type="button" role="tab" class="ti-tab" id="…" aria-selected="true" aria-controls="…" tabindex="0">Details <span class="ti-tab-count">3</span></button>
+   </div> */
+.ti-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-5);
+    padding: 0 var(--s-6);
+    border-bottom: 1px solid var(--border);
+}
+.ti-tabs.flush { padding: 0; }
+.ti-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 44px;
+    margin-bottom: -1px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--fg-secondary);
+    font-family: inherit;
+    font-size: var(--fs-base);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.ti-tab:hover { color: var(--fg-primary); }
+/* Outside the tab: it has no inline padding, so an inset ring would run through its count. */
+.ti-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.ti-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--fg-primary); font-weight: 600; }
+.ti-tab-count { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 400; color: var(--fg-tertiary); }
+
+/* ---------- Setting rows (1.64.0, CA-620) ----------
+   A settings card: one row a setting, its label and what it does on the left, its control on the right, rows parted by
+   a hairline. `.stacked` puts a wide control (a long text) under its label; every row stacks when the card is under
+   640px wide, so the label never shrinks to a column of single words.
+   <div class="ti-card ti-settings">
+     <div class="ti-setting">
+       <div class="ti-setting-text"><h2 class="ti-setting-label" id="…">…</h2><p class="ti-setting-desc">…</p></div>
+       <div class="ti-setting-control">…</div>
+     </div>
+   </div> */
+.ti-settings { container: ti-settings / inline-size; display: flex; flex-direction: column; }
+.ti-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: var(--s-6);
+    padding: var(--s-5) var(--s-6);
+}
+/* `~`, not `+`: an x-if between two rows leaves its <template> there, which `+` cannot see past. */
+.ti-setting ~ .ti-setting { border-top: 1px solid var(--border-soft); }
+.ti-setting.stacked { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.ti-setting-text { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.ti-setting-label {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--fg-primary);
+}
+.ti-setting-desc { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--fg-tertiary); }
+.ti-setting-control { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-width: 0; }
+.ti-setting-control > :is( .ti-input, .ti-textarea, .ti-lang-field ) { flex: 1 1 100%; min-width: 0; }
+@container ti-settings ( max-width: 640px ) {
+    .ti-setting { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+}
+
+/* ---------- List-editor rows (1.64.0, CA-620) ----------
+   A list of entries edited in place and saved together: one data grid whose head and rows share its columns (each a
+   subgrid), so a column is as wide as its widest cell and the head's labels stand over their cells. Edit opens the
+   entry's fields under its row, across the columns; Edit and Done share one place so a row opened or closed moves no
+   column. The card is the container: under 620px a row puts its entry and actions on one line and the rest under them;
+   under 480px the actions keep their icons and hide their words, which still name them.
+   <div class="ti-card ti-list-editor">
+     <div class="ti-data-grid">   (--ti-grid-cols set on this element: .ti-data-grid sets its own default, so a value
+                                   set on the card or another parent never reaches it)
+       <div class="ti-data-grid-head">…</div>
+       <div class="ti-data-grid-rows">
+         <div class="ti-data-grid-row is-editing">
+           <div class="ti-list-entry"><span class="ti-list-entry-name">…</span></div> … cells …
+           <div class="ti-list-actions"><button class="ti-btn sm ghost"><span class="ti-icon edit sm"></span><span class="ti-list-toggle"><span>Edit</span><span class="is-off">Done</span></span></button></div>
+           <div class="ti-list-edit">… one .ti-form-row a field …</div>
+         </div>
+       </div>
+     </div>
+   </div>
+   States on a row: is-editing (open), is-new and is-changed (unsaved, a mark on the left), is-removed (to go on Save). */
+.ti-list-editor { container: ti-list-editor / inline-size; }
+.ti-list-editor .ti-data-grid { display: grid; grid-template-columns: var(--ti-grid-cols); column-gap: var(--s-3); }
+.ti-list-editor .ti-data-grid > .ti-data-grid-head,
+.ti-list-editor .ti-data-grid > .ti-data-grid-rows,
+.ti-list-editor .ti-data-grid-rows > .ti-data-grid-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+}
+.ti-list-editor .ti-data-grid-head,
+.ti-list-editor .ti-data-grid-row { gap: var(--s-3); padding: var(--s-3) var(--s-5); }
+.ti-list-editor .ti-data-grid-head { padding-block: var(--s-2); }
+.ti-list-editor .ti-data-grid-row.is-editing { background: var(--bg-tint); }
+.ti-list-editor .ti-data-grid-row.is-new,
+.ti-list-editor .ti-data-grid-row.is-changed { box-shadow: inset 3px 0 0 var(--warn); }
+.ti-list-editor .ti-data-grid-row.is-removed .ti-list-entry-name { color: var(--fg-tertiary); text-decoration: line-through; }
+.ti-list-entry { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+/* min-width: 0 lets the name ellipsize: a flex item would otherwise refuse to shrink below its text and push the
+   actions out of the row. */
+.ti-list-entry-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fg-primary);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ti-list-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-2); }
+.ti-list-toggle { display: inline-grid; }
+.ti-list-toggle > span { grid-area: 1 / 1; }
+.ti-list-toggle > .is-off { visibility: hidden; }
+.ti-list-edit {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: var(--ti-list-edit-cols, minmax(0, 480px));
+    align-items: start;
+    gap: var(--s-4);
+    padding: var(--s-1) 0 var(--s-2);
+}
+@container ti-list-editor ( max-width: 620px ) {
+    /* As specific as the subgrid rule above, which a plain .ti-data-grid-head here lost to: the head stayed drawn over a
+       stacked list (measured in Chromium at 390px). */
+    .ti-list-editor .ti-data-grid > .ti-data-grid-head { display: none; }
+    .ti-list-editor .ti-data-grid { display: block; }
+    .ti-list-editor .ti-data-grid > .ti-data-grid-rows { display: flex; flex-direction: column; }
+    .ti-list-editor .ti-data-grid-rows > .ti-data-grid-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: var(--s-2);
+        padding: var(--s-3) var(--s-4);
+    }
+    .ti-list-editor .ti-data-grid-row > * { grid-column: 1 / -1; }
+    .ti-list-editor .ti-data-grid-row > .ti-list-entry { grid-column: 1; grid-row: 1; }
+    .ti-list-editor .ti-data-grid-row > .ti-list-actions { grid-column: 2; grid-row: 1; }
+    .ti-list-edit { grid-template-columns: minmax(0, 1fr); }
+}
+@container ti-list-editor ( max-width: 480px ) {
+    .ti-list-actions > .ti-btn > span:not( .ti-icon ) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+/* ---------- Form issues (1.64.0, CA-620) ----------
+   What stopped a save, the form's own checks or the server's, in one panel above the fields. The head names the
+   refusal; each issue names what it is about (an entry's code, or the caption its row shows), then what is wrong.
+   role="alert" reads it out, since a refusal the form makes itself raises no toast.
+   <div class="ti-form-issues" role="alert">
+     <div class="ti-form-issues-head"><span class="ti-icon warning-triangle sm" aria-hidden="true"></span><span>…</span></div>
+     <div class="ti-form-issue"><span class="ti-tag mono ti-form-issue-tag">HQ</span><span class="ti-form-issue-text">…</span></div>
+   </div> */
+.ti-form-issues {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--warn);
+    border-radius: var(--r-md);
+    background: var(--warn-soft);
+}
+.ti-form-issues-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--fg-primary);
+}
+.ti-form-issues-head > .ti-icon { color: var(--warn); }
+.ti-form-issue { display: flex; align-items: baseline; gap: var(--s-2); min-width: 0; font-size: var(--fs-sm); }
+.ti-form-issue-tag { flex: none; }
+.ti-form-issue-text { min-width: 0; color: var(--fg-secondary); overflow-wrap: anywhere; }
+
+/* ---------- Language tabs (1.64.0, CA-620) ----------
+   A text's languages as tabs on the field they switch (tiToolbox.languageTabs): the tab shown joins the field and the
+   others stand behind it. The dot says whether each language is written: is-filled, is-missing (the warning tone), or
+   hollow. `.tabs-end` puts the tabs at the field's right, where a label stands at its left.
+   <div class="ti-lang-field">
+     <div class="ti-lang-tabs" role="tablist" aria-label="…">
+       <button type="button" role="tab" class="ti-lang-tab is-active is-filled" id="…" aria-selected="true" aria-controls="…" tabindex="0"><span class="ti-lang-tab-dot" aria-hidden="true"></span>EN</button>
+     </div>
+     <input class="ti-input ti-lang-panel" id="…">   (or a .ti-textarea)
+     <span class="ti-lang-warning">…</span>
+   </div>
+   A tab behind ends on the field's top edge and has no bottom border, so the field's border runs on beneath it in the
+   colour the field's hover or focus gives it; one that ended a pixel lower painted that border over in its own colour.
+   The tab shown is 28px and runs one pixel into the field, its bottom in the field's ground. */
+.ti-lang-field { display: flex; flex-direction: column; min-width: 0; }
+.ti-lang-field.tabs-end > .ti-lang-tabs { justify-content: flex-end; }
+.ti-lang-tabs { display: flex; align-items: flex-start; gap: 2px; }
+.ti-lang-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 27px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--border);
+    border-bottom-width: 0;
+    border-radius: var(--r-sm) var(--r-sm) 0 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--fg-tertiary);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out);
+}
+.ti-lang-tab.is-active {
+    z-index: 1;
+    height: 28px;
+    margin-bottom: -1px;
+    border-color: var(--ti-field-border);
+    border-bottom: 1px solid var(--ti-field-bg);
+    background: var(--ti-field-bg);
+    color: var(--fg-primary);
+}
+.ti-lang-field:has( > .ti-lang-panel:hover ) .ti-lang-tab.is-active {
+    border-color: var(--ti-field-border-hover);
+    border-bottom-color: var(--ti-field-bg);
+}
+.ti-lang-field:has( > .ti-lang-panel:focus ) .ti-lang-tab.is-active {
+    border-color: var(--ti-field-border-focus);
+    border-bottom-color: var(--ti-field-bg);
+}
+/* ... and a field refused, as .ti-input.has-error draws it: a neutral tab on a red field read as a seam. */
+.ti-lang-field:has( > .ti-lang-panel.has-error ) .ti-lang-tab.is-active {
+    border-color: var(--danger);
+    border-bottom-color: var(--ti-field-bg);
+}
+.ti-lang-tab:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.ti-lang-tab-dot { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ti-lang-tab.is-filled .ti-lang-tab-dot { background: var(--success); box-shadow: none; }
+.ti-lang-tab.is-missing .ti-lang-tab-dot { background: var(--warn); box-shadow: none; }
+/* The corner under the tabs is square: the left one, or the right one where the tabs stand at the field's end. */
+.ti-lang-panel.ti-input,
+.ti-lang-panel.ti-textarea { width: 100%; border-top-left-radius: 0; background: var(--ti-field-bg); }
+.ti-lang-field.tabs-end > .ti-lang-panel.ti-input,
+.ti-lang-field.tabs-end > .ti-lang-panel.ti-textarea { border-top-left-radius: var(--r-sm); border-top-right-radius: 0; }
+.ti-lang-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding-top: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--warn);
+}
+.ti-lang-warning::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+
+/* ---------- Period (1.64.0, CA-620) ----------
+   The period a calendar shows, between the arrows that step it, with a line under it.
+   <div class="ti-period">
+     <button type="button" class="ti-period-step" aria-label="…"><span class="ti-icon chevron-left md" aria-hidden="true"></span></button>
+     <div class="ti-period-label"><span class="ti-period-title">14 – 18 Dec</span><span class="ti-period-sub">…</span></div>
+     <button type="button" class="ti-period-step" aria-label="…"><span class="ti-icon chevron-right md" aria-hidden="true"></span></button>
+   </div> */
+.ti-period { display: inline-flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.ti-period-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--fg-secondary);
+    cursor: pointer;
+}
+.ti-period-step:hover { border-color: var(--border-strong); color: var(--fg-primary); }
+.ti-period-step:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.ti-period-step:disabled { opacity: 0.45; cursor: not-allowed; }
+.ti-period-label { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 200px; }
+.ti-period-title { font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: -0.01em; color: var(--fg-primary); }
+.ti-period-sub { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--fg-tertiary); }
+
+/* ---------- Week grid (1.64.0, CA-620) ----------
+   A team's week: a row a person, a column a day, a day's state in each cell, counts in the foot. A fixed table: the day
+   columns share equally what the person and count columns leave, and every day state is one width, filling its
+   column, whatever its label. The wrapper scrolls it sideways on a narrow screen.
+   <div class="ti-week-scroll"><table class="ti-week">
+     <colgroup><col class="ti-week-col-person"><col> … <col class="ti-week-col-count"></colgroup>
+     <thead><tr><th scope="col">Person</th><th scope="col" class="ti-week-day is-today"><span class="ti-week-day-name">Mon</span><span class="ti-week-day-date">14</span></th> … </tr></thead>
+     <tbody><tr><th scope="row" class="ti-week-row"><div class="ti-person">…</div></th><td><span class="ti-day-state tone-success"><span class="ti-day-state-label">…</span></span></td> … <td class="ti-week-count">2 / 3</td></tr></tbody>
+   </table></div>
+   A day state takes its colour from a tone class (or --tone and --tone-soft set by the screen); `.is-empty` is a day
+   with no state yet, `.is-closed` a day nobody plans. */
+.ti-week-scroll { overflow-x: auto; overscroll-behavior: none; }
+.ti-week { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-base); }
+.ti-week-col-person { width: 230px; }
+.ti-week-col-count { width: 90px; }
+.ti-week thead tr,
+.ti-week tfoot tr { background: var(--bg-sunken); }
+.ti-week tbody tr { border-top: 1px solid var(--border-soft); }
+.ti-week tfoot tr { border-top: 1px solid var(--border-strong); }
+.ti-week thead th {
+    padding: var(--s-2) var(--s-4);
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-secondary);
+    text-align: left;
+    vertical-align: top;
+}
+.ti-week thead th.ti-week-day { padding: var(--s-2) var(--s-1); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ti-week-day-name {
+    display: block;
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-tertiary);
+}
+.ti-week-day.is-today .ti-week-day-name { color: var(--accent); }
+.ti-week-day-date { display: block; font-family: var(--font-display); font-size: var(--fs-lg); color: var(--fg-primary); }
+.ti-week-row { padding: var(--s-2) var(--s-4); font-weight: 400; text-align: left; color: var(--fg-primary); }
+.ti-week tfoot .ti-week-row { font-weight: 600; }
+.ti-week td { padding: var(--s-2) var(--s-1); }
+.ti-week td.ti-week-count {
+    padding: var(--s-2) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--fg-secondary);
+    text-align: right;
+}
+.ti-week thead th.ti-week-count { text-align: right; }
+.ti-day-state {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    width: 100%;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 var(--s-2);
+    border-radius: var(--r-sm);
+    background: var(--tone-soft, var(--bg-sunken));
+    color: var(--tone, var(--fg-secondary));
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+}
+.ti-day-state > .ti-icon { flex: none; }
+.ti-day-state-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-day-state.is-empty { background: transparent; color: var(--fg-tertiary); outline: 1px dashed var(--border-strong); outline-offset: -1px; }
+.ti-day-state.is-closed {
+    background: repeating-linear-gradient( 135deg, var(--border-soft) 0 1px, transparent 1px 6px );
+    color: var(--fg-secondary);
+}
+
+/* ---------- Day cards (1.64.0, CA-620) ----------
+   A person's week: a column a day in one card, parted by the card's hairline. A day is two rows of a subgrid, so every
+   head is as tall as the tallest and the bodies start level across the week. --ti-days sets the count (5 by default).
+   The list is its own container: under 720px wide, wherever it stands, each day takes the whole width, one under the
+   other, so a week in a narrow panel on a wide screen does not squeeze five days into it.
+   <div class="ti-card"><div class="ti-day-cards">
+     <section class="ti-day-card is-today"><header class="ti-day-card-head"><span class="ti-day-card-name">Mon</span><span class="ti-day-card-date">14 Dec</span></header><div class="ti-day-card-body">…</div></section>
+   </div></div> */
+.ti-day-cards {
+    container: ti-day-cards / inline-size;
+    display: grid;
+    grid-template-columns: repeat( var(--ti-days, 5), minmax(0, 1fr) );
+    gap: 1px;
+    background: var(--border-soft);
+}
+.ti-day-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
+    background: var(--bg-surface);
+}
+.ti-day-card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-3) var(--s-3) var(--s-2);
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-sunken);
+}
+.ti-day-card-name {
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-tertiary);
+}
+.ti-day-card-date { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.15; color: var(--fg-primary); }
+.ti-day-card.is-today .ti-day-card-head { box-shadow: inset 0 -2px 0 var(--accent); }
+.ti-day-card.is-today .ti-day-card-name { color: var(--accent); }
+.ti-day-card.is-past,
+.ti-day-card.is-closed { background: var(--bg-sunken); }
+.ti-day-card.is-past .ti-day-card-date { color: var(--fg-tertiary); }
+.ti-day-card-body { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3); min-width: 0; }
+/* A container's query styles what is inside it, so the days span every column rather than the grid losing them. */
+@container ti-day-cards ( max-width: 720px ) {
+    .ti-day-card { grid-column: 1 / -1; }
+}
+
+/* ---------- Person chip (1.64.0, CA-620) ----------
+   A person in a list, a table row or a request: the avatar, the name, and one line under it (a role, a unit). The name
+   ends in an ellipsis rather than pushing the row wider. Faces: overlapping avatars, each ringed in the surface, with a
+   count of the rest.
+   <div class="ti-person"><span class="ti-avatar sm">PS</span><div class="ti-person-text"><span class="ti-person-name">…</span><span class="ti-person-sub">…</span></div></div>
+   <div class="ti-faces"><span class="ti-avatar sm">…</span><span class="ti-avatar sm">…</span><span class="ti-faces-more">+3</span></div> */
+.ti-person { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.ti-person-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ti-person-name,
+.ti-person-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-person-name { font-size: var(--fs-base); font-weight: 500; color: var(--fg-primary); }
+.ti-person-sub { font-size: var(--fs-sm); color: var(--fg-tertiary); }
+.ti-faces { display: flex; align-items: center; min-width: 0; }
+.ti-faces > .ti-avatar { box-shadow: 0 0 0 2px var(--bg-surface); }
+.ti-faces > .ti-avatar ~ .ti-avatar { margin-left: calc( var(--s-1) * -1.5 ); }
+.ti-faces-more { margin-left: var(--s-2); font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg-secondary); }
+
+/* ---------- Request row (1.64.0, CA-620) ----------
+   A request waiting on a decision, one ruled row each: who asks, what they ask and why, a note, and the decision's
+   buttons at the end, which drop under the text on a narrow card. A note takes a tone class for a reason to look
+   twice (tone-warn), and `.quote` for the asker's own words.
+   <div class="ti-requests">
+     <div class="ti-request">
+       <div class="ti-request-who"><div class="ti-person">…</div></div>
+       <div class="ti-request-what"><span>Remote on <strong>Thu 17</strong></span><span class="ti-request-note tone-warn">…</span><span class="ti-request-meta">…</span></div>
+       <div class="ti-request-actions"><button class="ti-btn sm">…</button><button class="ti-btn sm primary">…</button></div>
+     </div>
+   </div> */
+.ti-requests { display: flex; flex-direction: column; }
+.ti-request {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-5);
+}
+.ti-request ~ .ti-request { border-top: 1px solid var(--border-soft); }
+.ti-request-who { flex: 0 1 220px; min-width: 0; }
+.ti-request-what {
+    display: flex;
+    flex: 1 1 320px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: var(--fs-md);
+    color: var(--fg-primary);
+}
+.ti-request-what strong { font-weight: 600; }
+.ti-request-note { font-size: var(--fs-sm); color: var(--tone, var(--fg-secondary)); }
+.ti-request-note.quote { font-style: italic; }
+.ti-request-meta { font-size: var(--fs-xs); color: var(--fg-tertiary); }
+.ti-request-actions { display: flex; flex-wrap: wrap; align-self: center; align-items: center; gap: var(--s-2); margin-left: auto; }
+
+/* ---------- Action bar, unsaved (1.64.0, CA-620) ----------
+   The one place a form, a settings screen or a list editor saves: while there is something to save, its status says so
+   in the warning tone, with a dot.
+   <div class="ti-action-bar is-dirty"><span class="ti-action-bar-status">Unsaved changes</span><div class="ti-action-bar-actions"><button class="ti-btn">Discard</button><button class="ti-btn primary">Save</button></div></div> */
+.ti-action-bar.is-dirty .ti-action-bar-status { color: var(--warn); font-weight: 500; }
+.ti-action-bar.is-dirty .ti-action-bar-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--warn);
 }

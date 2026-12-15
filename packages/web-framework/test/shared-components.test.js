@@ -40,7 +40,52 @@ const base = withoutComments( stylesheet.slice( 0, sectionStart ) );
 const section = withoutComments( stylesheet.slice( sectionStart ) );
 
 // Custom properties a component takes as its input, set on the element that uses it rather than by a theme.
-const COMPONENT_INPUTS = new Set( [ "--value", "--share", "--tone", "--tone-soft", "--ti-meter-h" ] );
+const COMPONENT_INPUTS = new Set( [ "--value", "--share", "--tone", "--tone-soft", "--ti-meter-h", "--ti-grid-cols" ] );
+
+// The screen parts (1.64.0, CA-620), from the first of their headings to the end of the file.
+const PARTS_MARK = "(1.64.0, CA-620) ----------";
+const partsStart = stylesheet.lastIndexOf( "/*", stylesheet.indexOf( PARTS_MARK ) );
+const parts = withoutComments( stylesheet.slice( partsStart ) );
+
+// What a spacing, type or radius value may be made of: a token, a hairline, nothing, or a calc() over a token.
+const SCALE_TOKEN = /^var\(\s*--(?:s-\d+|r-(?:xs|sm|md|lg|xl|pill)|fs-[\w]+)\s*\)$/;
+const SCALE_PROPERTIES = /^(?:font-size|gap|row-gap|column-gap|padding(?:-[\w-]+)?|margin(?:-[\w-]+)?|border(?:-[\w-]+)?-radius)$/;
+
+/**
+ * The values of a declaration's property that are not on the framework's scales: a length that is not a hairline of
+ * 1 or 2px, and not 0, auto, inherit, a percentage, a scale token or a calc() over one.
+ *
+ * @method
+ * @param {string} value - The declared value.
+ * @returns {string[]}
+ * @private
+ */
+function offScale( value ) {
+    // A calc() is on the scale when it reads a scale token; its own numbers are factors of it.
+    const flattened = value.replace( /calc\((?:[^()]|\([^()]*\))*\)/g, ( calc ) => ( /var\(\s*--(?:s|r|fs)-/.test( calc ) ? "0" : calc ) );
+    return flattened.split( /\s+/ ).filter( ( part ) => part && !( part === "0" || part === "auto" || part === "inherit" || /^-?[12]px$/.test( part ) || /^\d+%$/.test( part ) || SCALE_TOKEN.test( part ) ) );
+}
+
+/**
+ * Lists every declaration of a stylesheet as [selector, property, value].
+ *
+ * @method
+ * @param {string} css - The stylesheet, comments removed.
+ * @returns {string[][]}
+ * @private
+ */
+function declarations( css ) {
+    const found = [];
+    for ( const match of css.matchAll( /([^{};]+)\{([^{}]*)\}/g ) ) {
+        for ( const declaration of match[ 2 ].split( ";" ) ) {
+            const at = declaration.indexOf( ":" );
+            if ( at > 0 ) {
+                found.push( [ match[ 1 ].trim().replace( /\s+/g, " " ), declaration.slice( 0, at ).trim(), declaration.slice( at + 1 ).trim() ] );
+            }
+        }
+    }
+    return found;
+}
 
 /**
  * Lists the rules of a stylesheet as normalised "selector { declarations }" strings.
@@ -61,6 +106,59 @@ describe( "the shared components in ti-framework.css", () => {
             ".ti-segmented", ".ti-chip", ".ti-drawer", ".ti-drawer-scrim", ".ti-banner", ".ti-kbd", ".ti-action-bar", ".ti-sidebar-item-badge" ] ) {
             assert.match( section, new RegExp( `${ selector.replace( ".", "\\." ) }[\\s,{.:]` ), selector );
         }
+    } );
+
+    it( "defines the screen parts every screen and module builds from (1.64.0, CA-620)", () => {
+        for ( const selector of [ ".ti-page-head-text", ".ti-page-head-actions", ".ti-page-help",
+            ".ti-toolbar", ".ti-toolbar-group", ".ti-toolbar-label", ".ti-toolbar-search", ".ti-toolbar-end", ".ti-toolbar-count",
+            ".ti-tabs", ".ti-tab", ".ti-tab-count",
+            ".ti-settings", ".ti-setting", ".ti-setting-text", ".ti-setting-label", ".ti-setting-desc", ".ti-setting-control",
+            ".ti-list-editor", ".ti-list-entry", ".ti-list-entry-name", ".ti-list-actions", ".ti-list-toggle", ".ti-list-edit",
+            ".ti-form-issues", ".ti-form-issues-head", ".ti-form-issue", ".ti-form-issue-tag", ".ti-form-issue-text",
+            ".ti-lang-field", ".ti-lang-tabs", ".ti-lang-tab", ".ti-lang-tab-dot", ".ti-lang-panel", ".ti-lang-warning",
+            ".ti-period", ".ti-period-step", ".ti-period-label", ".ti-period-title", ".ti-period-sub",
+            ".ti-week-scroll", ".ti-week", ".ti-week-col-person", ".ti-week-col-count", ".ti-week-day", ".ti-week-day-name", ".ti-week-day-date",
+            ".ti-week-row", ".ti-week-count", ".ti-day-state", ".ti-day-state-label",
+            ".ti-day-cards", ".ti-day-card", ".ti-day-card-head", ".ti-day-card-name", ".ti-day-card-date", ".ti-day-card-body",
+            ".ti-person", ".ti-person-text", ".ti-person-name", ".ti-person-sub", ".ti-faces", ".ti-faces-more",
+            ".ti-requests", ".ti-request", ".ti-request-who", ".ti-request-what", ".ti-request-note", ".ti-request-meta", ".ti-request-actions" ] ) {
+            assert.match( parts, new RegExp( `${ selector.replace( ".", "\\." ) }[\\s,{.:)]` ), selector );
+        }
+        assert.match( parts, /\.ti-action-bar\.is-dirty \.ti-action-bar-status/, "the action bar's unsaved state" );
+    } );
+
+    it( "keeps a page head's actions inside the head, so they wrap rather than run past it", () => {
+        // `flex: none` keeps the group's own width: two 190px controls ran to 392px in a 350px head (Chromium, measured).
+        const rule = parts.match( /\.ti-page-head-actions \{([^}]*)\}/ );
+        assert.ok( rule, "the actions rule" );
+        assert.match( rule[ 1 ], /max-width: 100%/ );
+    } );
+
+    it( "draws the screen parts in tokens only: every size of type, space and radius, a 1 or 2px hairline aside", () => {
+        const literal = declarations( parts )
+            .filter( ( [ , property ] ) => SCALE_PROPERTIES.test( property ) )
+            .map( ( [ selector, property, value ] ) => ( { selector, property, value, off: offScale( value ) } ) )
+            .filter( ( found ) => found.off.length > 0 )
+            .map( ( found ) => `${ found.selector } { ${ found.property }: ${ found.value } }` );
+        assert.deepEqual( literal, [] );
+    } );
+
+    it( "sets every type size in the shared section on the type scale", () => {
+        // The stat's figure was 21px, the drawer's title 23px and its sub-line 12.5px, the banner's title 14px, the
+        // sidebar counter 10.5px and the What's new heading 20px: each a size of its own beside a scale of ten (1.64.0).
+        const sizes = declarations( section )
+            .filter( ( [ , property, value ] ) => property === "font-size" && !( value === "0" || value === "inherit" || /^var\(\s*--fs-[\w]+\s*\)$/.test( value ) ) )
+            .map( ( [ selector, , value ] ) => `${ selector } { font-size: ${ value } }` );
+        assert.deepEqual( sizes, [] );
+    } );
+
+    it( "has the guard above catch what it is there to catch", () => {
+        assert.deepEqual( offScale( "14px 20px" ), [ "14px", "20px" ] );
+        assert.deepEqual( offScale( "0 var(--s-3)" ), [] );
+        assert.deepEqual( offScale( "calc( var(--s-1) * -1.5 )" ), [] );
+        assert.ok( offScale( "calc( 100% - 6px )" ).length > 0, "a calc() that reads no token is off the scale" );
+        assert.deepEqual( offScale( "-1px" ), [] );
+        assert.deepEqual( offScale( "3px" ), [ "3px" ] );
     } );
 
     it( "comes after the rules it extends, so the cascade is the one it had in a stylesheet loaded after this one", () => {
