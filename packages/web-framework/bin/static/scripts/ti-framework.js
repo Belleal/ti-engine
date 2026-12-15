@@ -473,6 +473,100 @@ const configureToolbox = () => {
         },
 
         /**
+         * The language tabs on a field that holds a text in several languages, one entry a language, for the stylesheet's
+         * `.ti-lang-*` part (1.64.0, CA-620): every screen that edits such a text draws its tabs from this one definition.
+         * <br/>
+         * A tab list in the WAI-ARIA tabs pattern: only the tab shown is a Tab stop (`tabindex`), each names the field it
+         * switches (`controls`, for `aria-controls`: the field is an input or a text box, which cannot itself carry the
+         * tab panel role), and {@link onTabListKey} moves between them. The dot says whether each language is written:
+         * `stateOf` answers "filled", "missing" (the warning tone) or "" (hollow). Every value is a string a template binds
+         * as it is, since the CSP build evaluates no expression that would compute one.
+         *
+         * @method
+         * @param {Object} options
+         * @param {string[]} options.languages - The languages, in the order the tabs show them.
+         * @param {string} options.shown - The language the field shows now.
+         * @param {function(string): string} [options.stateOf] - A language's dot: "filled", "missing" or "". None: hollow.
+         * @param {string} options.panelId - The id of the field the tabs switch; each tab's id is built from it.
+         * @param {function(string): string} [options.codeOf] - A language's code on its tab. None: the language in capitals.
+         * @returns {{language: string, code: string, id: string, controls: string, selected: string, tabindex: string, classes: string}[]}
+         * @public
+         */
+        languageTabs( { languages, shown, stateOf, panelId, codeOf } ) {
+            const list = Array.isArray( languages ) ? languages : [];
+            // A field showing a language its list lacks still gets one Tab stop, the first tab, or Tab would pass it by.
+            const current = list.includes( shown ) ? shown : list[ 0 ];
+            return list.map( ( language ) => {
+                const isShown = language === current;
+                const state = ( typeof stateOf === "function" ) ? stateOf( language ) : "";
+                return {
+                    language: language,
+                    code: ( typeof codeOf === "function" ) ? codeOf( language ) : String( language ).toUpperCase(),
+                    id: `${ panelId }-tab-${ language }`,
+                    controls: panelId,
+                    selected: isShown ? "true" : "false",
+                    tabindex: isShown ? "0" : "-1",
+                    classes: [ isShown ? "is-active" : "", state ? `is-${ state }` : "" ].filter( Boolean ).join( " " )
+                };
+            } );
+        },
+
+        /**
+         * The keys a tab list answers, in the WAI-ARIA tabs pattern (1.64.0, CA-620): the arrows move to the next or the
+         * previous tab, the last wrapping to the first, and Home and End to the first and the last. Each opens the tab it
+         * reaches, as a click does, and takes the focus with it. Any other key, and any key held with Alt, Ctrl, Cmd or
+         * Shift, is left to the browser, so Tab goes on into the panel and Alt with an arrow still goes Back or Forward.
+         * <br/>
+         * The focus goes to the tab marked `aria-selected="true"` once the list has redrawn, found from the list the
+         * event came from: the tab that had the focus may not survive the redraw (an `x-for` over the tabs), so it is
+         * read before the change, and the tab to focus after it. A tab list of one still answers, choosing itself.
+         *
+         * @method
+         * @param {KeyboardEvent} event
+         * @param {string[]} keys - The tabs' keys, in the order shown.
+         * @param {string} current - The key of the tab open now.
+         * @param {function(string): void} choose - Opens a tab, as a click on it does.
+         * @returns {string|undefined} The key of the tab moved to, or `undefined` for a key the list does not answer.
+         * @public
+         */
+        onTabListKey( event, keys, current, choose ) {
+            const list = Array.isArray( keys ) ? keys : [];
+            if ( !event || list.length === 0 ) {
+                return undefined;
+            }
+            // With a modifier the key is the browser's or the system's: Alt with an arrow is Back or Forward on Windows and
+            // Linux, and Ctrl or Cmd with Home or End scrolls the page.
+            if ( event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ) {
+                return undefined;
+            }
+            const count = list.length;
+            const index = Math.max( 0, list.indexOf( current ) );
+            const targets = { ArrowRight: ( index + 1 ) % count, ArrowLeft: ( index - 1 + count ) % count, Home: 0, End: count - 1 };
+            if ( !Object.hasOwn( targets, event.key ) ) {
+                return undefined;
+            }
+            event.preventDefault();
+            const next = list[ targets[ event.key ] ];
+            // From the tab the key was pressed on, then from the element the handler is bound to: `closest` looks only
+            // upward, so a handler bound above the list (on a field holding it) finds it only through the tab.
+            const listAbove = ( element ) => ( element && typeof element.closest === "function" ) ? element.closest( "[role='tablist']" ) : null;
+            const tabList = listAbove( event.target ) || listAbove( event.currentTarget );
+            choose( next );
+            const focusChosen = () => {
+                const tab = tabList ? tabList.querySelector( "[role='tab'][aria-selected='true']" ) : null;
+                if ( tab && typeof tab.focus === "function" ) {
+                    tab.focus();
+                }
+            };
+            if ( typeof Alpine.nextTick === "function" ) {
+                Alpine.nextTick( focusChosen );
+            } else {
+                setTimeout( focusChosen, 0 );
+            }
+            return next;
+        },
+
+        /**
          * Used to perform a structured clone operation.
          * <br/>
          * NOTE: If 'structuredClone' is not available — or throws DataCloneError on a reactive Proxy
