@@ -5156,6 +5156,287 @@ html.ti-busy .ti-busy-indicator-glyph {
     .ti-day-card { grid-column: 1 / -1; }
 }
 
+/* ---------- Slot grid (1.65.0, CA-625) ----------
+   A week of times: a column a day and a row a time, each cell a slot that can be marked, booked or left open. A slot
+   holds one of three things: its mark, a button the size of the cell (`.ti-slot-mark`); a block that takes no click,
+   for a booking (`.ti-slot-block`, its name and its kind); or the choices of a slot not set (`.ti-slot-choices`), drawn
+   on hover and on keyboard focus, and always where nothing can hover, since a tap brings the hover and the click
+   together. The slot's state is a tone class, `is-hatched` (marked unavailable) or `is-empty` (not set), with `is-past`
+   once it has begun; a choice and a badge (`.ti-slot-badge`) take a tone of their own, never their slot's. A mark and
+   the choices are hidden with the `hidden` attribute, which shows a control in the same change that hides the other,
+   where `x-show` waits a frame. --ti-days sets the columns (5 by default); the line at the current time reads
+   --ti-slots-now-col (its day, from 0) and --ti-slots-now-row (rows down from the first, in fractions).
+   The frame is the container. Under 900px wide a choice keeps its icon only; under 600px it shows one day at a time,
+   its bar naming the day between the period's arrows, and draws only the cells marked `is-shown`, each a row tall
+   enough for a tap, and the line only when it carries `is-shown` too. A frame that `scrolls` keeps the week and
+   scrolls sideways instead. A legend draws a hatched slot with `.ti-legend-swatch.hatched`. A day's head may hold a row
+   of actions for the whole day (`.ti-slots-day-actions`), which makes the head row taller. The phone's layout hides the
+   heads, so a grid with day actions either `scrolls`, or repeats the shown day's actions in its bar, inside
+   `.ti-slots-dayswitch-day`, where they take a thumb's size.
+   <div class="ti-slots-frame">
+     <div class="ti-slots-dayswitch">
+       <button type="button" class="ti-period-step" aria-label="…">…</button>
+       <div class="ti-slots-dayswitch-day is-today"><span class="ti-slots-day-name">Thursday</span><span class="ti-slots-day-date">1 Oct</span></div>
+       <button type="button" class="ti-period-step" aria-label="…">…</button>
+     </div>
+     <div class="ti-slots">
+       <div class="ti-slots-corner"></div>
+       <div class="ti-slots-day is-today"><span class="ti-slots-day-name">Thu</span><span class="ti-slots-day-date">1 Oct</span></div> …
+       <div class="ti-slots-row">
+         <div class="ti-slots-time">09:00</div>
+         <div class="ti-slot tone-success is-shown"><button type="button" class="ti-slot-mark">…</button></div>
+         <div class="ti-slot tone-accent"><div class="ti-slot-block"><span class="ti-slot-block-text"><span class="ti-slot-block-name">…</span><span class="ti-slot-block-kind">…</span></span></div></div>
+         <div class="ti-slot is-empty"><div class="ti-slot-choices"><button type="button" class="ti-slot-choice tone-success">…<span class="ti-slot-choice-text">…</span></button><button type="button" class="ti-slot-choice">…</button></div></div> …
+       </div> …
+       <div class="ti-slots-now is-shown"><span class="ti-slots-now-time">10:20</span></div>
+     </div>
+   </div> */
+.ti-legend-swatch.hatched {
+    background: repeating-linear-gradient( 135deg, var(--border-strong) 0 1px, transparent 1px 4px );
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.ti-slots-frame { container: ti-slots / inline-size; }
+.ti-slots-frame.scrolls { container-type: normal; overflow-x: auto; overscroll-behavior: none; }
+.ti-slots {
+    /* Reset, so a slot, a choice or an action reads its own tone and never one set further up the page. */
+    --tone: initial;
+    --tone-soft: initial;
+    --ti-slots-time: 64px;
+    --ti-slots-head: 56px;
+    --ti-slots-row: 40px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ti-slots-time) repeat( var(--ti-days, 5), minmax(0, 1fr) );
+}
+.ti-slots-frame.scrolls > .ti-slots { min-width: 640px; }
+.ti-slots:has( .ti-slots-day-actions ) { --ti-slots-head: 84px; }
+.ti-slots-row { display: contents; }
+.ti-slots-corner { height: var(--ti-slots-head); background: var(--bg-sunken); }
+.ti-slots-day,
+.ti-slots-dayswitch-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    color: var(--fg-secondary);
+}
+.ti-slots-day {
+    height: var(--ti-slots-head);
+    box-sizing: border-box;
+    border-left: 1px solid var(--border-soft);
+    background: var(--bg-sunken);
+}
+.ti-slots-day-name { font-size: var(--fs-xxs); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.ti-slots-day-date {
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-mono);
+    font-size: var(--fs-base);
+    font-weight: 500;
+    color: var(--fg-primary);
+}
+.ti-slots-day.is-past,
+.ti-slots-dayswitch-day.is-past,
+.ti-slots-day.is-past .ti-slots-day-date,
+.ti-slots-dayswitch-day.is-past .ti-slots-day-date { color: var(--fg-tertiary); }
+.ti-slots-day.is-today,
+.ti-slots-dayswitch-day.is-today { color: var(--accent); }
+.ti-slots-day.is-today .ti-slots-day-date,
+.ti-slots-dayswitch-day.is-today .ti-slots-day-date { border-bottom-color: var(--accent); font-weight: 600; color: var(--accent); }
+.ti-slots-day-actions { --tone: initial; --tone-soft: initial; display: flex; gap: var(--s-1); margin-top: 2px; }
+.ti-slots-day-action {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 var(--s-1);
+    border: 1px solid var(--tone, var(--border-strong));
+    border-radius: var(--r-sm);
+    background: var(--bg-surface);
+    color: var(--tone, var(--fg-secondary));
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    cursor: pointer;
+}
+.ti-slots-day-action .ti-icon { --ti-icon-size: 12px; }
+.ti-slots-day-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ti-slots-day-action:disabled { opacity: 0.5; cursor: default; }
+.ti-slots-time {
+    height: var(--ti-slots-row);
+    box-sizing: border-box;
+    padding: var(--s-1) var(--s-2) 0;
+    border-top: 1px solid var(--border-soft);
+    background: var(--bg-sunken);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+}
+.ti-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: var(--ti-slots-row);
+    box-sizing: border-box;
+    border-top: 1px solid var(--border-soft);
+    border-left: 1px solid var(--border-soft);
+    background: var(--tone-soft, transparent);
+    color: var(--tone, var(--fg-primary));
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    transition: background-color var(--dur-fast);
+}
+.ti-slot.is-hatched { background: repeating-linear-gradient( 135deg, var(--border) 0 1px, transparent 1px 7px ); color: var(--fg-tertiary); }
+/* Begun: nothing to do there any more. A slot not set takes a sunken wash, any other dims to half. */
+.ti-slot.is-past { cursor: not-allowed; }
+.ti-slot.is-empty.is-past { background: color-mix( in oklab, var(--bg-sunken) 55%, transparent ); }
+.ti-slot.is-past:not( .is-empty ) { opacity: 0.5; }
+.ti-slot .ti-icon { --ti-icon-size: 13px; }
+.ti-slot-mark[hidden],
+.ti-slot-choices[hidden] { display: none; }
+.ti-slot-mark {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0 var(--s-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ti-slot-mark:disabled { cursor: inherit; }
+/* Inside the cell: the card around the grid clips anything outside it. */
+.ti-slot-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ti-slot-block { display: flex; align-items: center; gap: var(--s-1); width: 100%; min-width: 0; padding: 0 var(--s-2); cursor: default; }
+.ti-slot-block-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.2; }
+.ti-slot-block-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-slot-block-kind { font-size: var(--fs-xxs); opacity: 0.85; }
+.ti-slot-choices {
+    --tone: initial;
+    --tone-soft: initial;
+    position: absolute;
+    inset: var(--s-1);
+    display: flex;
+    gap: var(--s-1);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+.ti-slot:hover .ti-slot-choices,
+.ti-slot-choices:focus-within { opacity: 1; }
+@media ( hover: none ) {
+    .ti-slot-choices { opacity: 1; }
+}
+.ti-slot-choice {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-1);
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--tone, var(--border-strong));
+    border-radius: var(--r-sm);
+    background: var(--tone-soft, var(--bg-sunken));
+    color: var(--tone, var(--fg-secondary));
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ti-slot-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ti-slot-choice .ti-icon { --ti-icon-size: 12px; }
+/* A badge's tone is its own: without a tone class it is the accent, never the slot's tone it would inherit. Reset at no
+   specificity, so a tone class on the badge, declared above this part, still wins. */
+:where( .ti-slot-badge ) { --tone: initial; }
+/* In the corner, over the slot's own controls, and taking no click, so they stay whole under it. */
+.ti-slot-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    z-index: 1;
+    padding: 0 var(--s-1);
+    border-radius: var(--r-xs);
+    background: var(--tone, var(--accent));
+    color: var(--bg-surface);
+    font-size: var(--fs-xxs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 14px;
+    pointer-events: none;
+}
+.ti-slots-now {
+    position: absolute;
+    top: calc( var(--ti-slots-head) + var(--ti-slots-now-row, 0) * var(--ti-slots-row) );
+    left: calc( var(--ti-slots-time) + ( 100% - var(--ti-slots-time) ) * var(--ti-slots-now-col, 0) / var(--ti-days, 5) );
+    z-index: 2;
+    width: calc( ( 100% - var(--ti-slots-time) ) / var(--ti-days, 5) );
+    height: 0;
+    border-top: 2px solid var(--tone, var(--accent));
+    pointer-events: none;
+}
+.ti-slots-now::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone, var(--accent));
+}
+.ti-slots-now-time {
+    position: absolute;
+    top: -18px;
+    right: 6px;
+    padding: 0 var(--s-1);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xxs);
+    color: var(--tone, var(--accent));
+}
+.ti-slots-dayswitch {
+    display: none;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sunken);
+}
+.ti-slots-dayswitch-day { flex: 1; }
+@container ti-slots ( max-width: 900px ) {
+    .ti-slot-choice-text { display: none; }
+}
+/* After the rule above, which a container query adds no specificity to override: one day has room for the words. */
+@container ti-slots ( max-width: 600px ) {
+    .ti-slots-dayswitch { display: flex; }
+    .ti-slots-dayswitch .ti-period-step { width: 44px; height: 44px; }
+    .ti-slots-dayswitch .ti-slots-day-action { min-width: 44px; height: 44px; }
+    .ti-slots,
+    .ti-slots:has( .ti-slots-day-actions ) {
+        --ti-slots-head: 0px;
+        --ti-slots-row: 56px;
+        grid-template-columns: var(--ti-slots-time) minmax(0, 1fr);
+    }
+    .ti-slots-corner,
+    .ti-slots-day,
+    .ti-slot:not( .is-shown ),
+    .ti-slots-now:not( .is-shown ) { display: none; }
+    .ti-slots-now { left: var(--ti-slots-time); width: calc( 100% - var(--ti-slots-time) ); }
+    .ti-slot-choice-text { display: inline; }
+}
+
 /* ---------- Person chip (1.64.0, CA-620) ----------
    A person in a list, a table row or a request: the avatar, the name, and one line under it (a role, a unit). The name
    ends in an ellipsis rather than pushing the row wider. Faces: overlapping avatars, each ringed in the surface, with a

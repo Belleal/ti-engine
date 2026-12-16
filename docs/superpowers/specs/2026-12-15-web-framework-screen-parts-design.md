@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | In build, web-framework 1.64.0 |
-| **Card** | CA-620, under epic CA-618 (HR suite structure and UI standard) |
+| **Status** | Shipped in web-framework 1.64.0; the slot grid (§7) in 1.65.0 |
+| **Card** | CA-620, under epic CA-618 (HR suite structure and UI standard); the slot grid CA-625 |
 | **Asked by** | Boris, 2026-12-15: an application growing into a suite of modules needs "uniform rules and looks across the app"; its newer screens "kind of try to follow it, but they diverge and do not reuse the standard components" |
 | **Approved** | 2026-12-15, with the application's proposal of 18 decisions (decision 14: the shared parts belong in the framework) |
 
@@ -122,3 +122,67 @@ allowlist of them.
   `max-width: 100%`, so they wrap inside it: 350px, one under the other); and `onTabListKey`, bound on a field holding
   the tabs and its text box, took the box's arrows from the caret (now it answers only a key pressed inside the tab
   list).
+- 2026-12-16: the slot grid added (§7), web-framework 1.65.0, under CA-625.
+- 2026-12-16, review pass (2 findings, both fixed, each with a test that fails without it): a badge with no tone class
+  took its slot's tone, where the part promised its own; and the phone's layout hid the day actions with the heads, with
+  nowhere named to put them (now the day bar, at 44px; the application's one grid with day actions scrolls).
+
+## 7. Slot grid (1.65.0, CA-625)
+
+### 7.1 Why
+
+The week grid of 1.64.0 is a person or a team by a day: one state a cell, a whole day each. The application's third
+kind of calendar is a time by a day: a manager marks the half hours they are free or busy, an office marks a room's,
+and an interview booked into one shows there. The availability calendar drew that grid in classes of its own, and a
+room's calendar borrowed them, so two screens shared a grid that nothing tested together. §5 said a part a wave asks for
+is added in a later release, never copied in the application; this is that release.
+
+### 7.2 What is added
+
+| Part | Classes | Notes |
+|---|---|---|
+| Frame | `.ti-slots-frame` (`.scrolls`) | The size container the grid answers to. With `scrolls` it is no container: the week keeps its columns (640px at least) and scrolls sideways |
+| Grid | `.ti-slots`, `-corner`, `-day` (`is-today`, `is-past`), `-day-name`, `-day-date`, `-day-actions`, `-day-action`, `-row`, `-time` | A time column and `--ti-days` day columns (5 by default); a row is `display: contents`, so its cells are the grid's. A day's actions (a whole day's buttons) make the head row 84px instead of 56 |
+| Slot | `.ti-slot` (a tone class, `is-hatched`, `is-empty`, `is-past`, `is-shown`) | One of three things inside: its mark (`.ti-slot-mark`, a button the size of the cell), a booking (`.ti-slot-block`, `-text`, `-name`, `-kind`, which takes no click) or the choices of a slot not set (`.ti-slot-choices`, `.ti-slot-choice`, `-text`) |
+| Badge | `.ti-slot-badge` | In the slot's corner, over its controls, taking no click |
+| Now line | `.ti-slots-now`, `-time` | Placed by `--ti-slots-now-col` (its day, from 0) and `--ti-slots-now-row` (rows down, in fractions) |
+| Day bar | `.ti-slots-dayswitch`, `-day` | The phone's one day between two `.ti-period-step` arrows |
+| Legend | `.ti-legend-swatch.hatched` | The hatch a legend names |
+
+### 7.3 Rules
+
+- **A tone is the slot's own.** `.ti-slots` resets `--tone` and `--tone-soft`, so a slot reads only the tone class it
+  carries, never one set on a card or a panel further up. The choices and a day's actions reset them again: a choice
+  is drawn in the tone of what it would set, never in its slot's.
+- **The choices show where they can be reached.** On hover and on keyboard focus (`:focus-within`), and always under
+  `hover: none`, where a tap brings the hover and the click together and a first tap would only reveal them.
+- **A mark and the choices swap with the `hidden` attribute**, which shows one in the same change that hides the
+  other. `x-show` shows an element a frame late, so the slot would draw neither for that frame.
+- **A badge's tone is its own too.** `:where( .ti-slot-badge )` resets `--tone` at no specificity, so a badge without a
+  tone class is the accent, and a tone class on it, declared earlier in the file, still wins. Without it a toneless
+  badge took its slot's tone: green on a green cell, measured in Chromium.
+- **A day's actions need a place on a phone.** The phone's layout hides the day heads and the actions in them. A grid
+  with day actions either `scrolls`, keeping the week and its heads, or repeats the shown day's actions in the day bar,
+  inside `.ti-slots-dayswitch-day`, where they are 44px square (33 by 22 before, measured).
+- **The focus ring stays inside the cell** (`outline-offset: -2px` on the mark): the card around the grid clips
+  anything outside it.
+- **Under 900px of frame a choice keeps its icon alone; under 600px the grid shows one day.** The day bar shows, the head
+  row goes, only the cells and the now line marked `is-shown` are drawn (the screen marks the day it shows), each row
+  56px tall for a thumb, the arrows 44px square, and the choices' words come back, since one day has the room. The
+  600px rules come after the 900px ones, because a container query adds no specificity to win by.
+- **Tokens only**, as §2.2: type, gaps, padding and radii are `--fs-*`, `--s-*` and `--r-*`, the 1 and 2px hairlines
+  aside. Heights of rows and controls are lengths, as the week grid's are.
+
+### 7.4 Verification
+
+- `test/shared-components.test.js` names every class, holds the part to tokens, and checks the narrow layout: the
+  600px block after the 900px one, the day bar shown, only `is-shown` cells drawn, the words back, the arrows 44px,
+  a scrolling frame no container, and the `hidden` swap.
+- The application's three calendars moved onto the part in the same wave, measured in Chromium at 1440 and 390px in
+  both languages: a week of marks, a day's actions, bookings, the hatch, the now line, a day at a time on a phone.
+
+### 7.5 Not done
+
+- No script: a screen sets the columns, the now line's place and `is-shown` itself. A helper that computes them waits
+  until a second screen would write the same lines.
+- No drag to mark several slots at once: no screen has asked for it.
