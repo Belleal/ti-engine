@@ -126,6 +126,7 @@ allowlist of them.
 - 2026-12-16, review pass (2 findings, both fixed, each with a test that fails without it): a badge with no tone class
   took its slot's tone, where the part promised its own; and the phone's layout hid the day actions with the heads, with
   nowhere named to put them (now the day bar, at 44px; the application's one grid with day actions scrolls).
+- 2026-12-16: the framework's own screens on the standard (§8), web-framework 1.66.0, under CA-626.
 
 ## 7. Slot grid (1.65.0, CA-625)
 
@@ -186,3 +187,67 @@ is added in a later release, never copied in the application; this is that relea
 - No script: a screen sets the columns, the now line's place and `is-shown` itself. A helper that computes them waits
   until a second screen would write the same lines.
 - No drag to mark several slots at once: no screen has asked for it.
+
+## 8. The framework's own screens on the standard (1.66.0, CA-626)
+
+### 8.1 Why
+
+What's new, Send feedback and Feedback (1.56.0, CA-528) are the framework's, shown by any application that turns them
+on. They were drawn from classes of their own, before the parts existed: a panel padded by its own rule, its own label
+and remaining-count lines, Send inside the form, the status filters a row of loose buttons, a sender a bold line, the
+sender's date pushed right with `margin-right: auto`. The application's screens moved onto the parts one type a wave;
+these three were left the only screens of a deployment that read as something else. The application's wave of lists
+named Feedback, and a framework screen can move only here.
+
+### 8.2 What changes
+
+| Screen | Type | Built from |
+|---|---|---|
+| What's new | reading | The page head; a card per release under the bar head (the version and date are the head's subtitle; the release this deployment runs keeps the accent rule along its top); notes in ruled rows, each its kind's tag beside its title, text and link; loading as the empty state in a card |
+| Send feedback | form | The page head; a card for what it is (the four kinds) and a card for what it says (the text, a problem's context, the anonymous option, the picture), each under the bar head; the action bar at the foot, its status the characters left and Send its one primary action; the thanks as the empty state in a card |
+| Feedback | list | The page head; the toolbar card holding the status filter (`ti-segmented`, named by its `ti-toolbar-label`) and the kind; a card per item, its bar head the sender as a person chip, the kind and the status; under it the text, the picture and a problem's context; loading, nothing sent and nothing matching as the empty state in a card |
+
+Each root names its type in `data-screen-type`, as an application's screens do. What's new and Send feedback read at
+880px, centred; Feedback takes the content's width, its text kept to 80 characters a line.
+
+### 8.3 Rules
+
+- **A list item's sender is the person chip.** The avatar's tone is seeded by the sender's name, the one thing the
+  inbox's answer says about them (it carries no ID, and this release adds none), so the same name has the same tone on
+  every item; it holds their initials. Anonymous feedback, or a sender the server names nobody for, has a plain avatar
+  with "?" and no tone, since a tone would hint at a person. A picture sent with feedback blanks the initials as it does
+  the name, and keeps the tone, as it keeps every avatar's on every screen: one of seven, which names nobody alone.
+- **The screens' own rules come after the parts**, so `test/shared-components.test.js` holds them to tokens. The 1.56.0
+  spacing (6, 10, 14, 22 and 24px) moves to the scale.
+- **The kinds stay a radio group in a grid of choices**, read from the DOM with `:has( input:checked )`. They are not
+  the segmented control: each carries a line of help.
+- **No help link.** The framework knows no application's Help, and an application that has a chapter for these screens
+  can add the link in its own copy of the fragment.
+- **Three parts fixed as these screens found them**: a head with no actions is a column, so the text's 360px basis
+  applies only in a head that is a row (it was a height: a 360px head over an empty band); a heading as a card head's
+  title has no margins (an h2 kept its user agent's, two lines more); a toolbar's segmented control wraps (five statuses
+  ran out of the card at 390px). All three measured in Chromium.
+- **A list's first item is the first of its type, not the first child**: the x-for's template stands first in the
+  list, so `:first-child` matched no note and the first note's hairline ran beside the head's border.
+
+### 8.4 Verification
+
+- `test/framework-screens.standard.test.js` holds each screen to its type: its root's `data-screen-type`; the page head;
+  every head a bar head inside a card and no panel; Send the one primary action, in the action bar, with the characters
+  left as its status; the filters on the toolbar card, the segmented control named by its label; the person chip in the
+  item's head; the empty states in cards; none of the retired classes in a fragment or a rule; every class of the
+  screens' own ruled only after the parts, and no rule left for a class no screen uses; the three part fixes.
+- `test/ti-framework.whats-new-feedback.test.js` drives `avatarStyle`, `initialsOf` and `isAnonymous` on the real
+  script; `test/picture-keep.fragments.test.js` lists the initials as blanked, with the reason.
+- The send and status requests are untouched: `test/ti-framework.feedback-picture.test.js` still matches the picture's
+  markup, and the application records the two requests' shapes before and after it takes the release.
+- The three screens in Chromium inside an application at 1440 and 390px, both languages and the dark theme, before
+  (1.65.0) and after.
+
+### 8.5 Not done
+
+- No framework list part for a card per record: Feedback's items are cards because a text and a picture do not fit a
+  data grid row. A second screen of that shape would make it a part.
+- What's new has no contents rail: its notes are a release's, read top down, and the earlier releases follow in order.
+- The dashboard notice (`ti-whats-new-notice`) keeps its 1.56.0 spacing: it is an application's to place, and moves
+  with the screen that places it.

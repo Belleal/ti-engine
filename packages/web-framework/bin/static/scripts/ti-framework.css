@@ -4209,113 +4209,8 @@ html.ti-busy .ti-busy-indicator-glyph {
     font-size: 0;
 }
 
-/* ---------- What's new (1.56.0, CA-528) ----------
-   The screen: a panel for the release this deployment runs, then one per earlier version. A note is its kind's tag
-   beside its title, text and link; notes are parted by a hairline, not boxed, so a release reads as one list. */
-.ti-whats-new-meta {
-    margin: 6px 0 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-tertiary);
-}
-
-.ti-whats-new-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-5);
-    max-width: 880px;
-}
-
-.ti-whats-new-release {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    padding: 20px 24px 8px;
-}
-
-.ti-whats-new-release.is-fresh {
-    border-top: 3px solid var(--accent);
-}
-
-.ti-whats-new-earlier {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-}
-
-.ti-whats-new-heading {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-xl);
-    font-weight: 500;
-    color: var(--fg-primary);
-}
-
-.ti-whats-new-version {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--fg-tertiary);
-}
-
-.ti-whats-new-empty {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-secondary);
-}
-
-.ti-whats-new-notes {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.ti-whats-new-note {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 4px 14px;
-    align-items: start;
-    padding: 14px 0;
-    border-top: 1px solid var(--border-soft);
-}
-
-.ti-whats-new-note:first-child {
-    border-top: 0;
-}
-
-.ti-whats-new-note > .ti-tag {
-    justify-self: start;
-    margin-top: 2px;
-}
-
-.ti-whats-new-note-body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-width: 0;
-}
-
-.ti-whats-new-note-title {
-    margin: 0;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--fg-primary);
-}
-
-.ti-whats-new-note-text {
-    margin: 0;
-    font-size: var(--fs-sm);
-    line-height: 1.55;
-    color: var(--fg-secondary);
-    overflow-wrap: anywhere;
-}
-
-.ti-whats-new-open {
-    margin-top: 2px;
-}
-
+/* ---------- What's new notice (1.56.0, CA-528) ----------
+   The screen itself is with the framework's own screens at the end of the file (1.66.0, CA-626). */
 /* A dashboard's notice, for an application that places one: the spark, what is new, and the two ways to end it. */
 .ti-whats-new-notice {
     display: grid;
@@ -4357,14 +4252,6 @@ html.ti-busy .ti-busy-indicator-glyph {
 }
 
 @media ( max-width: 640px ) {
-    .ti-whats-new-release {
-        padding: 16px 16px 4px;
-    }
-
-    .ti-whats-new-note {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .ti-whats-new-notice {
         grid-template-columns: auto minmax(0, 1fr);
     }
@@ -4372,298 +4259,6 @@ html.ti-busy .ti-busy-indicator-glyph {
     .ti-whats-new-notice-actions {
         grid-column: 1 / -1;
         justify-content: flex-end;
-    }
-}
-
-/* ---------- Feedback (1.56.0, CA-528) ----------
-   Send Feedback: the four kinds as choices, the text, the context a problem carries, and the anonymous switch. The
-   administrators' list: one panel per item, its kind, sender, date and status on one line above the text. */
-.ti-feedback-form,
-.ti-feedback-sent {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    max-width: 760px;
-    padding: 22px 24px;
-}
-
-.ti-feedback-label {
-    margin: 0;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--fg-primary);
-}
-
-.ti-feedback-kinds {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-}
-
-.ti-feedback-kind {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 2px 8px;
-    align-items: start;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--bg-surface);
-    cursor: pointer;
-}
-
-/* The chosen kind, read from the DOM: a class bound per option would need a reactive read per radio. */
-.ti-feedback-kind:has( input:checked ) {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-}
-
-.ti-feedback-kind input {
-    margin: 2px 0 0;
-    accent-color: var(--accent);
-}
-
-.ti-feedback-kind-name {
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--fg-primary);
-}
-
-.ti-feedback-kind-hint {
-    grid-column: 2;
-    font-size: var(--fs-xs);
-    line-height: 1.4;
-    color: var(--fg-secondary);
-}
-
-.ti-feedback-text {
-    width: 100%;
-}
-
-.ti-feedback-remaining {
-    margin-top: -6px;
-    font-size: var(--fs-xs);
-    color: var(--fg-tertiary);
-    text-align: right;
-}
-
-.ti-feedback-context {
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: var(--r-sm);
-    background: var(--bg-sunken);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-    color: var(--fg-secondary);
-}
-
-.ti-feedback-anonymous {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    cursor: pointer;
-}
-
-.ti-feedback-anonymous input {
-    margin: 3px 0 0;
-    accent-color: var(--accent);
-}
-
-.ti-feedback-anonymous-name {
-    display: block;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--fg-primary);
-}
-
-.ti-feedback-anonymous-hint {
-    display: block;
-    font-size: var(--fs-xs);
-    line-height: 1.45;
-    color: var(--fg-secondary);
-}
-
-/* The picture of the screen (CA-544): the option, its small print, and the picture itself once ticked. */
-.ti-feedback-picture {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.ti-feedback-picture-note {
-    display: block;
-    font-size: var(--fs-xs);
-    line-height: 1.45;
-    color: var(--fg-secondary);
-}
-
-.ti-feedback-picture-preview,
-.ti-feedback-item-picture-image {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-}
-
-.ti-feedback-actions {
-    display: flex;
-    justify-content: flex-end;
-}
-
-.ti-feedback-sent {
-    align-items: flex-start;
-}
-
-.ti-feedback-sent-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-xl);
-    font-weight: 500;
-    color: var(--fg-primary);
-}
-
-.ti-feedback-sent-text {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-secondary);
-}
-
-.ti-feedback-inbox-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    max-width: 960px;
-}
-
-.ti-feedback-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-}
-
-.ti-feedback-statuses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-right: auto;
-}
-
-.ti-feedback-filter-label {
-    font-size: var(--fs-sm);
-    color: var(--fg-secondary);
-}
-
-/* A select is full width by default; beside its label on one line it is as wide as its longest choice. */
-.ti-feedback-filters .ti-select {
-    width: auto;
-    min-width: 180px;
-}
-
-.ti-feedback-none {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-secondary);
-}
-
-.ti-feedback-items {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.ti-feedback-item {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 20px;
-}
-
-.ti-feedback-item-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-}
-
-.ti-feedback-item-sender {
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--fg-primary);
-}
-
-.ti-feedback-item-date {
-    font-size: var(--fs-sm);
-    color: var(--fg-tertiary);
-    margin-right: auto;
-}
-
-/* The status's label and select stay together when the line wraps. */
-.ti-feedback-item-status-field {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.ti-feedback-item-status {
-    width: auto;
-    min-width: 140px;
-}
-
-.ti-feedback-item-text {
-    margin: 0;
-    font-size: var(--fs-sm);
-    line-height: 1.55;
-    color: var(--fg-primary);
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.ti-feedback-item-picture {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.ti-feedback-item-context {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 6px 16px;
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: var(--r-sm);
-    background: var(--bg-sunken);
-}
-
-.ti-feedback-item-context-line {
-    min-width: 0;
-}
-
-.ti-feedback-item-context-line dt {
-    font-size: var(--fs-xs);
-    color: var(--fg-tertiary);
-}
-
-.ti-feedback-item-context-line dd {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-secondary);
-    overflow-wrap: anywhere;
-}
-
-@media ( max-width: 640px ) {
-    .ti-feedback-form,
-    .ti-feedback-sent {
-        padding: 16px;
-    }
-
-    .ti-feedback-item {
-        padding: 14px 16px;
     }
 }
 
@@ -4681,7 +4276,10 @@ html.ti-busy .ti-busy-indicator-glyph {
     align-items: flex-end;
     gap: var(--s-4) var(--s-5);
 }
-.ti-page-head-text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.ti-page-head-text { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+/* The text's 360px basis is a width, so only a head that is a row takes it: in a head with no actions, a column, it
+   was a height, and a three-line head stood 360px tall over a gap (1.66.0, Chromium, measured). */
+.ti-page-head:has( > .ti-page-head-actions ) > .ti-page-head-text { flex: 1 1 360px; }
 /* Never wider than the head: `flex: none` keeps the group's own width, so two controls that each fit the head but not
    side by side ran past it (392px in a 350px head, measured) instead of wrapping inside the group. */
 .ti-page-head-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--s-3); max-width: 100%; }
@@ -5502,4 +5100,333 @@ html.ti-busy .ti-busy-indicator-glyph {
     flex: none;
     border-radius: 50%;
     background: var(--warn);
+}
+
+/* ---------- The framework's own screens on the standard (1.66.0, CA-626) ----------
+   What's new is a reading page, Send feedback a form and Feedback a list, built from the parts above as an application's
+   screens are: the page head, cards under the bar head, the toolbar, the person chip, the empty state and the action
+   bar. What is left here is each screen's own content. A page read or filled in keeps to the reading width; a list
+   takes the content's. */
+.ti-page.ti-whats-new,
+.ti-page.ti-send-feedback {
+    max-width: 880px;
+}
+
+/* A heading as a card head's title: the title rule sets no margin, so an h2 kept its user agent's and the head grew by
+   two lines (Chromium, measured). */
+.ti-panel-head-text > .ti-panel-title:is( h1, h2, h3, h4, h5, h6 ) {
+    margin: 0;
+}
+
+/* The segmented control keeps its width (`flex: none`), so a filter of five ran out of its toolbar on a phone. In a
+   toolbar it wraps instead, a second line under the first. */
+.ti-toolbar .ti-segmented {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    row-gap: var(--s-1);
+}
+
+/* What's new: a card per release, the one this deployment runs first with an accent rule along its top. A note is its
+   kind's tag beside its title, text and link, notes parted by a hairline, so a release reads as one list. */
+.ti-whats-new-body,
+.ti-whats-new-earlier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.ti-whats-new-earlier {
+    margin-top: var(--s-4);
+}
+
+.ti-whats-new-release.is-fresh {
+    border-top: 3px solid var(--accent);
+}
+
+.ti-whats-new-release-body {
+    padding: 0 var(--s-5);
+}
+
+.ti-whats-new-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    color: var(--fg-primary);
+}
+
+.ti-whats-new-empty {
+    margin: 0;
+    padding: var(--s-4) 0;
+    font-size: var(--fs-base);
+    color: var(--fg-secondary);
+}
+
+.ti-whats-new-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ti-whats-new-note {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--s-1) var(--s-4);
+    align-items: start;
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--border-soft);
+}
+
+/* Of its type, not the first child: the x-for's template stands first in the list, so no note was ever the first child
+   and the first one's hairline ran along the card head's border, a double rule (Chromium, measured). */
+.ti-whats-new-note:first-of-type {
+    border-top: 0;
+}
+
+.ti-whats-new-note > .ti-tag {
+    justify-self: start;
+    margin-top: 2px;
+}
+
+.ti-whats-new-note-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+    min-width: 0;
+}
+
+.ti-whats-new-note-title {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--fg-primary);
+}
+
+.ti-whats-new-note-text {
+    margin: 0;
+    font-size: var(--fs-base);
+    line-height: 1.55;
+    color: var(--fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.ti-whats-new-open {
+    margin-top: var(--s-1);
+}
+
+/* Send feedback: a card for what it is and a card for what it says, each a section of fields under its bar head. */
+.ti-send-feedback-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.ti-feedback-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-5);
+}
+
+.ti-feedback-kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--s-2);
+}
+
+.ti-feedback-kind {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px var(--s-2);
+    align-items: start;
+    padding: var(--s-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+}
+
+/* The chosen kind, read from the DOM: a class bound per option would need a reactive read per radio. */
+.ti-feedback-kind:has( input:checked ) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.ti-feedback-kind input,
+.ti-feedback-option input {
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+}
+
+.ti-feedback-kind-name,
+.ti-feedback-option-name {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--fg-primary);
+}
+
+.ti-feedback-kind-hint {
+    grid-column: 2;
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    color: var(--fg-secondary);
+}
+
+.ti-feedback-text {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.ti-feedback-context {
+    margin: 0;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--bg-sunken);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--fg-secondary);
+}
+
+.ti-feedback-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    cursor: pointer;
+}
+
+.ti-feedback-option-hint,
+.ti-feedback-picture-note {
+    display: block;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    color: var(--fg-secondary);
+}
+
+/* The picture of the screen (CA-544): the option, its small print, and the picture itself once ticked. */
+.ti-feedback-picture {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+}
+
+.ti-feedback-picture-preview,
+.ti-feedback-item-picture-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+}
+
+/* Feedback: the filters on the toolbar, then a card per item, its sender as a person chip in the bar head beside its
+   kind and its status, and under it the text, the picture and a problem's context. */
+.ti-feedback-inbox-body,
+.ti-feedback-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.ti-feedback-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The head wraps on a phone, the status under the sender, rather than squeeze the name to nothing. */
+.ti-feedback-item > .ti-panel-head {
+    flex-wrap: wrap;
+}
+
+.ti-feedback-item > .ti-panel-head > .ti-person {
+    flex: 1 1 160px;
+}
+
+/* Anonymous feedback names nobody, so its avatar takes no person's tone. */
+.ti-feedback-item .ti-avatar.is-anonymous {
+    background: var(--bg-tint);
+    color: var(--fg-tertiary);
+}
+
+.ti-feedback-item-status-field {
+    align-items: center;
+}
+
+.ti-feedback-item-status-label {
+    font-size: var(--fs-sm);
+    color: var(--fg-secondary);
+}
+
+.ti-feedback-item-status {
+    width: auto;
+    min-width: 140px;
+    height: 32px;
+}
+
+.ti-feedback-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-5);
+}
+
+.ti-feedback-item-text {
+    max-width: 80ch;
+    margin: 0;
+    font-size: var(--fs-base);
+    line-height: 1.55;
+    color: var(--fg-primary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.ti-feedback-item-picture {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+}
+
+.ti-feedback-item-context {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--bg-sunken);
+}
+
+.ti-feedback-item-context-line {
+    min-width: 0;
+}
+
+.ti-feedback-item-context-line dt {
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+}
+
+.ti-feedback-item-context-line dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+@media ( max-width: 640px ) {
+    .ti-whats-new-note {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ti-whats-new-release-body {
+        padding: 0 var(--s-4);
+    }
+
+    .ti-feedback-section,
+    .ti-feedback-item-body {
+        padding: var(--s-4);
+    }
 }

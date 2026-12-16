@@ -4060,6 +4060,28 @@ const configureScreenFeedbackInbox = () => {
             return ( item.anonymous !== true && item.senderName ) ? item.senderName : label( "interface.feedback.sender.anonymous", "Anonymous" );
         },
 
+        // A named sender's avatar takes a tone seeded by their name, the one thing the inbox is told about them: its
+        // answer carries no ID, so the same name is the same tone on every item. An anonymous one takes none, so a plain
+        // avatar shows and no tone hints at a person (1.66.0, CA-626).
+        avatarStyle( item ) {
+            if ( item.anonymous === true || !item.senderName ) {
+                return {};
+            }
+            return tiToolbox.generateAvatarStyle( item.senderName, item.senderName );
+        },
+
+        // Up to two initials of a named sender; "?" for anonymous, which names nobody.
+        initialsOf( item ) {
+            if ( item.anonymous === true || !item.senderName ) {
+                return "?";
+            }
+            return String( item.senderName ).trim().split( /\s+/ ).slice( 0, 2 ).map( ( word ) => word.charAt( 0 ) ).join( "" ).toUpperCase() || "?";
+        },
+
+        isAnonymous( item ) {
+            return item.anonymous === true || !item.senderName;
+        },
+
         dateText( item ) {
             return tiToolbox.formatDate( item.submittedAt, "" );
         },
