@@ -121,7 +121,12 @@ describe( "the shared components in ti-framework.css", () => {
             ".ti-week-row", ".ti-week-count", ".ti-day-state", ".ti-day-state-label",
             ".ti-day-cards", ".ti-day-card", ".ti-day-card-head", ".ti-day-card-name", ".ti-day-card-date", ".ti-day-card-body",
             ".ti-person", ".ti-person-text", ".ti-person-name", ".ti-person-sub", ".ti-faces", ".ti-faces-more",
-            ".ti-requests", ".ti-request", ".ti-request-who", ".ti-request-what", ".ti-request-note", ".ti-request-meta", ".ti-request-actions" ] ) {
+            ".ti-requests", ".ti-request", ".ti-request-who", ".ti-request-what", ".ti-request-note", ".ti-request-meta", ".ti-request-actions",
+            // The slot grid (1.65.0, CA-625): a week of times, for a calendar whose days are marked a slot at a time.
+            ".ti-slots-frame", ".ti-slots", ".ti-slots-corner", ".ti-slots-day", ".ti-slots-day-name", ".ti-slots-day-date", ".ti-slots-day-actions",
+            ".ti-slots-day-action", ".ti-slots-row", ".ti-slots-time", ".ti-slot", ".ti-slot-mark", ".ti-slot-block", ".ti-slot-block-text", ".ti-slot-block-name",
+            ".ti-slot-block-kind", ".ti-slot-choices", ".ti-slot-choice", ".ti-slot-choice-text", ".ti-slot-badge", ".ti-slots-now", ".ti-slots-now-time",
+            ".ti-slots-dayswitch", ".ti-slots-dayswitch-day" ] ) {
             assert.match( parts, new RegExp( `${ selector.replace( ".", "\\." ) }[\\s,{.:)]` ), selector );
         }
         assert.match( parts, /\.ti-action-bar\.is-dirty \.ti-action-bar-status/, "the action bar's unsaved state" );
@@ -132,6 +137,30 @@ describe( "the shared components in ti-framework.css", () => {
         const rule = parts.match( /\.ti-page-head-actions \{([^}]*)\}/ );
         assert.ok( rule, "the actions rule" );
         assert.match( rule[ 1 ], /max-width: 100%/ );
+    } );
+
+    it( "draws a slot grid's week, or a day at a time under 600px with the choices' words back, or a week that scrolls (1.65.0)", () => {
+        const wide = parts.indexOf( "@container ti-slots ( max-width: 900px )" );
+        const narrow = parts.indexOf( "@container ti-slots ( max-width: 600px )" );
+        assert.ok( wide > 0 && narrow > wide, "the 600px rules come after the 900px ones, which a container query adds no specificity to override" );
+        const phone = parts.slice( narrow, parts.indexOf( "\n}", narrow ) );
+        assert.match( phone, /\.ti-slots-dayswitch \{ display: flex; \}/, "the day bar shows" );
+        assert.match( phone, /\.ti-slot:not\( \.is-shown \),[\s\S]*?\{ display: none; \}/, "only the cells the screen marks are drawn" );
+        assert.match( phone, /\.ti-slot-choice-text \{ display: inline; \}/, "a day has room for the choices' words" );
+        assert.match( phone, /\.ti-slots-dayswitch \.ti-period-step \{ width: 44px; height: 44px; \}/, "the day's arrows a thumb's size" );
+        // The heads go, and their day actions with them: a grid that does not scroll repeats them in the day bar.
+        assert.match( phone, /\.ti-slots-dayswitch \.ti-slots-day-action \{ min-width: 44px; height: 44px; \}/, "the day bar's actions a thumb's size" );
+        // A frame that scrolls is no container, so it keeps the week at any width and never meets the rules above.
+        assert.match( parts, /\.ti-slots-frame\.scrolls \{ container-type: normal; overflow-x: auto;/ );
+        // A mark and the choices swap with the `hidden` attribute, which shows one in the same change that hides the other.
+        assert.match( parts, /\.ti-slot-mark\[hidden\],\s*\.ti-slot-choices\[hidden\] \{ display: none; \}/ );
+    } );
+
+    it( "draws a slot's badge in a tone of its own, never the slot's it sits in (1.65.0)", () => {
+        // Without the reset, a badge with no tone class inherited its slot's: green on a green cell, measured in
+        // Chromium. At no specificity, so a tone class on the badge, declared earlier in the file, still wins.
+        assert.match( parts, /:where\( \.ti-slot-badge \) \{ --tone: initial; \}/ );
+        assert.ok( parts.indexOf( ".tone-danger" ) < parts.indexOf( ":where( .ti-slot-badge )" ), "the tones come first" );
     } );
 
     it( "draws the screen parts in tokens only: every size of type, space and radius, a 1 or 2px hairline aside", () => {

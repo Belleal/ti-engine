@@ -2,6 +2,31 @@
 
 This document will contain the list of changes made to the framework. The format is based on the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 
+## Version 1.65.0
+
+* feat(web-framework): **the slot grid, a week of times** (CA-625; design record
+  `docs/superpowers/specs/2026-12-15-web-framework-screen-parts-design.md`, §7). A calendar whose days are marked a slot
+  at a time (a manager's free and busy half hours, a room's) had no framework part to build from: the week grid of 1.64.0
+  is a person or a team by a day, not a time by a day. The part joins the shared section, its markup in the comment
+  above its rules:
+  * `.ti-slots-frame` (the size container; `.scrolls` keeps the whole week and scrolls sideways instead) around
+    `.ti-slots`, a grid of a time column and `--ti-days` day columns (5 by default): `.ti-slots-corner`, `.ti-slots-day`
+    (`is-today` in the accent, `is-past`), `-day-name`, `-day-date`, `-day-actions` with `.ti-slots-day-action` (a whole
+    day's actions, which make the head row taller), `.ti-slots-row` (`display: contents`) and `.ti-slots-time`;
+  * `.ti-slot`, its state a tone class, `is-hatched` (marked unavailable), `is-empty` (not set), with `is-past` once it
+    has begun. It holds its mark, a button the size of the cell (`.ti-slot-mark`); a block that takes no click, for a
+    booking (`.ti-slot-block`, `-text`, `-name`, `-kind`); or a slot's choices (`.ti-slot-choices`, `.ti-slot-choice`,
+    `-text`), drawn on hover and on keyboard focus, and always where nothing can hover. A mark and the choices swap with
+    the `hidden` attribute. A corner badge, `.ti-slot-badge`, takes no click. A choice, a badge and a day's action read a
+    tone of their own, never their slot's (the badge's reset is `:where()`, so a tone class on it still wins);
+  * the line at the current time, `.ti-slots-now` (`--ti-slots-now-col`, `--ti-slots-now-row`) and `-time`;
+  * a phone's day at a time: under 600px of frame the grid shows one day, its bar `.ti-slots-dayswitch` naming it
+    (`.ti-slots-dayswitch-day`) between two `.ti-period-step` arrows 44px square, and draws only the cells and the line
+    marked `is-shown`, each row 56px tall; under 900px a choice keeps its icon alone. The heads, and any day actions in
+    them, are hidden there: a grid with day actions `scrolls`, or repeats them inside `.ti-slots-dayswitch-day`, where
+    they are 44px square;
+  * a legend's hatched swatch, `.ti-legend-swatch.hatched`.
+
 ## Version 1.64.0
 
 * feat(web-framework): **the screen parts every screen and module builds from** (CA-620; design record
