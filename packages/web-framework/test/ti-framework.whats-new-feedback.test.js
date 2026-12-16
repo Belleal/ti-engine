@@ -235,6 +235,24 @@ describe( "the Feedback screen", () => {
         assert.deepEqual( inbox.shown.map( ( item ) => item.feedbackID ), [ "b" ] );
     } );
 
+    it( "draws a named sender's avatar in their tone with their initials, and an anonymous one as nobody's (1.66.0)", () => {
+        const { components, stores } = shell();
+        const inbox = components.tiScreenFeedbackInbox();
+        // The shape the inbox answers with: a name and no ID (web-app-manager's #loadFeedbackInbox), so the name seeds it.
+        const named = { feedbackID: "c", anonymous: false, senderName: "Mary Ann Smith" };
+        assert.equal( inbox.initialsOf( named ), "MA" );
+        assert.equal( inbox.initialsOf( { anonymous: false, senderName: "  plato " } ), "P" );
+        assert.deepEqual( plain( inbox.avatarStyle( named ) ), plain( stores.tiToolbox.generateAvatarStyle( "Mary Ann Smith", "Mary Ann Smith" ) ) );
+        assert.deepEqual( plain( inbox.avatarStyle( { feedbackID: "d", anonymous: false, senderName: "Mary Ann Smith" } ) ), plain( inbox.avatarStyle( named ) ), "the same name, the same tone" );
+        assert.equal( inbox.isAnonymous( named ), false );
+        // Anonymous, or a sender the server named nobody for: no initials, no tone that could hint at a person.
+        for ( const nobody of [ items[ 1 ], { anonymous: false, senderName: "" }, { anonymous: true, senderName: "Jane Doe" } ] ) {
+            assert.equal( inbox.initialsOf( nobody ), "?" );
+            assert.deepEqual( plain( inbox.avatarStyle( nobody ) ), {} );
+            assert.equal( inbox.isAnonymous( nobody ), true );
+        }
+    } );
+
     it( "puts a status back when saving it fails", async () => {
         const { components } = shell( { "/app/feedback-status": new Error( "refused" ) } );
         const inbox = components.tiScreenFeedbackInbox();

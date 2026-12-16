@@ -3,64 +3,90 @@
     kind, each with who sent it, its text, a problem's context, a picture of the screen when one was sent (loaded only when
     asked for, CA-544), and a select that gives it a status.
 
+    A list (1.66.0, CA-626): the page head, the filters on the framework's toolbar card, then a card per item whose bar
+    head holds the sender as a person chip, the kind and the status. A status chosen is saved at once, with a toast.
+
     The English on each element is what shows where the application's catalogue has no text for its key.
 
     Alpine runs in CSP mode: no inline style attributes and no optional chaining in expressions - the shaping is done
     in tiScreenFeedbackInbox before the values reach the template.
 -->
-<div class="ti-page ti-feedback-inbox" x-data="tiScreenFeedbackInbox">
+<div class="ti-page ti-feedback-inbox" data-screen-type="list" x-data="tiScreenFeedbackInbox">
 
     <!-- data-ti-keep (CA-551): a picture keeps the page's title, each item's kind, its picture button and the names of
          its context lines. Who sent it, when, what it says, the context's values and the filters' counts are blanked. -->
-    <div class="ti-page-head">
-        <div class="ti-page-eyebrow" x-text-label="interface.feedback-inbox.eyebrow">Administration</div>
-        <h1 class="ti-page-title" data-ti-keep><span x-text="pageTitle.before">Feedback</span><em x-text="pageTitle.em"></em><span x-text="pageTitle.after"></span></h1>
-        <p class="ti-page-subtitle" x-text-label="interface.feedback-inbox.intro">What people sent about the application, newest first. Give each a status as you deal with it.</p>
-    </div>
+    <header class="ti-page-head">
+        <div class="ti-page-head-text">
+            <div class="ti-page-eyebrow" x-text-label="interface.feedback-inbox.eyebrow">Administration</div>
+            <h1 class="ti-page-title" data-ti-keep><span x-text="pageTitle.before">Feedback</span><em x-text="pageTitle.em"></em><span x-text="pageTitle.after"></span></h1>
+            <p class="ti-page-subtitle" x-text-label="interface.feedback-inbox.intro">What people sent about the application, newest first. Give each a status as you deal with it.</p>
+        </div>
+    </header>
 
     <template x-if="busy">
-        <div class="ti-empty-state">
-            <div class="ti-empty-state-title" x-text-label="interface.feedback-inbox.loading">Loading feedback…</div>
-        </div>
+        <section class="ti-card">
+            <div class="ti-empty-state">
+                <div class="ti-empty-state-title" x-text-label="interface.feedback-inbox.loading">Loading feedback…</div>
+            </div>
+        </section>
     </template>
 
     <template x-if="loaded">
         <div class="ti-feedback-inbox-body">
-            <div class="ti-feedback-filters">
-                <div class="ti-feedback-statuses" role="group" x-text-label:aria-label="interface.feedback-inbox.status-filter" aria-label="Show by status">
-                    <template x-for="choice in statusChoices" x-bind:key="choice.value">
-                        <button type="button" class="ti-btn sm" x-bind:class="choice.pressed === 'true' ? 'primary' : 'ghost'" x-bind:aria-pressed="choice.pressed"
-                                @click="setStatusFilter( choice.value )" x-text="choice.text"></button>
-                    </template>
+            <section class="ti-card ti-toolbar">
+                <div class="ti-toolbar-group">
+                    <span class="ti-toolbar-label" id="ti-feedback-status-filter-label" x-text-label="interface.feedback-inbox.status-filter">Show by status</span>
+                    <div class="ti-segmented" role="group" aria-labelledby="ti-feedback-status-filter-label">
+                        <template x-for="choice in statusChoices" x-bind:key="choice.value">
+                            <button type="button" class="ti-segmented-item" x-bind:aria-pressed="choice.pressed"
+                                    @click="setStatusFilter( choice.value )" x-text="choice.text"></button>
+                        </template>
+                    </div>
                 </div>
-                <label class="ti-feedback-filter-label" for="ti-feedback-kind-filter" x-text-label="interface.feedback-inbox.kind-filter">Kind</label>
-                <select class="ti-select" id="ti-feedback-kind-filter" name="feedback-kind-filter" @change="setKindFilter( $event.target.value )">
-                    <option value="" x-text-label="interface.feedback-inbox.all-kinds">Every kind</option>
-                    <template x-for="choice in kindChoices" x-bind:key="choice.value">
-                        <option x-bind:value="choice.value" x-text="choice.name"></option>
-                    </template>
-                </select>
-            </div>
+                <div class="ti-toolbar-group">
+                    <label class="ti-toolbar-label" for="ti-feedback-kind-filter" x-text-label="interface.feedback-inbox.kind-filter">Kind</label>
+                    <select class="ti-select" id="ti-feedback-kind-filter" name="feedback-kind-filter" @change="setKindFilter( $event.target.value )">
+                        <option value="" x-text-label="interface.feedback-inbox.all-kinds">Every kind</option>
+                        <template x-for="choice in kindChoices" x-bind:key="choice.value">
+                            <option x-bind:value="choice.value" x-text="choice.name"></option>
+                        </template>
+                    </select>
+                </div>
+            </section>
 
             <template x-if="!hasItems()">
-                <div class="ti-panel ti-empty-state">
-                    <div class="ti-empty-state-title" x-text-label="interface.feedback-inbox.empty-title">No feedback yet</div>
-                    <div class="ti-empty-state-desc" x-text-label="interface.feedback-inbox.empty-desc">What people send from Send Feedback appears here.</div>
-                </div>
+                <section class="ti-card">
+                    <div class="ti-empty-state">
+                        <div class="ti-empty-state-icon" aria-hidden="true"><span class="ti-icon inbox xl"></span></div>
+                        <div class="ti-empty-state-title" x-text-label="interface.feedback-inbox.empty-title">No feedback yet</div>
+                        <div class="ti-empty-state-desc" x-text-label="interface.feedback-inbox.empty-desc">What people send from Send Feedback appears here.</div>
+                    </div>
+                </section>
             </template>
             <template x-if="hasItems() && !hasShown()">
-                <p class="ti-feedback-none" x-text-label="interface.feedback-inbox.none-shown">Nothing matches these filters.</p>
+                <section class="ti-card">
+                    <div class="ti-empty-state">
+                        <div class="ti-empty-state-title" x-text-label="interface.feedback-inbox.none-shown">Nothing matches these filters.</div>
+                    </div>
+                </section>
             </template>
 
             <ul class="ti-feedback-items">
                 <template x-for="item in shown" x-bind:key="item.feedbackID">
-                    <li class="ti-panel ti-feedback-item">
-                        <div class="ti-feedback-item-head">
-                            <span class="ti-tag" data-ti-keep x-bind:class="kindClass( item )" x-text="kindText( item )"></span>
-                            <span class="ti-feedback-item-sender" x-text="senderText( item )"></span>
-                            <span class="ti-feedback-item-date" x-text="dateText( item )"></span>
-                            <span class="ti-feedback-item-status-field">
-                                <label class="ti-feedback-filter-label" x-bind:for="statusSelectID( item )" x-text-label="interface.feedback-inbox.status-label">Status</label>
+                    <li class="ti-card ti-feedback-item">
+                        <div class="ti-panel-head bar">
+                            <div class="ti-person">
+                                <span class="ti-avatar sm" aria-hidden="true" x-bind:class="isAnonymous( item ) ? 'is-anonymous' : ''" x-bind:style="avatarStyle( item )" x-text="initialsOf( item )"></span>
+                                <div class="ti-person-text">
+                                    <span class="ti-person-name" x-text="senderText( item )"></span>
+                                    <span class="ti-person-sub" x-text="dateText( item )"></span>
+                                </div>
+                            </div>
+                            <span class="ti-panel-head-aside">
+                                <span class="ti-tag" data-ti-keep x-bind:class="kindClass( item )" x-text="kindText( item )"></span>
+                            </span>
+                            <span class="ti-panel-head-actions ti-feedback-item-status-field">
+                                <label class="ti-feedback-item-status-label" x-bind:for="statusSelectID( item )" x-text-label="interface.feedback-inbox.status-label">Status</label>
                                 <select class="ti-select ti-feedback-item-status" x-bind:id="statusSelectID( item )" x-bind:name="statusSelectID( item )" @change="setStatus( item, $event.target.value )">
                                     <template x-for="option in statusOptions" x-bind:key="option.value">
                                         <option x-bind:value="option.value" x-bind:selected="option.value === item.status" x-text="option.name"></option>
@@ -68,27 +94,29 @@
                                 </select>
                             </span>
                         </div>
-                        <p class="ti-feedback-item-text" x-text="item.text"></p>
-                        <template x-if="hasPicture( item )">
-                            <div class="ti-feedback-item-picture">
-                                <button type="button" class="ti-btn sm ghost" @click="togglePicture( item )" x-bind:aria-expanded="pictureExpanded( item )"
-                                        data-ti-keep x-text="pictureButtonText( item )">Show the picture</button>
-                                <template x-if="pictureShown( item )">
-                                    <img class="ti-feedback-item-picture-image" x-bind:src="pictureURL( item )"
-                                         x-text-label:alt="interface.feedback-inbox.picture-alt" alt="The picture of the screen the sender was on"/>
-                                </template>
-                            </div>
-                        </template>
-                        <template x-if="contextLines( item ).length > 0">
-                            <dl class="ti-feedback-item-context">
-                                <template x-for="line in contextLines( item )" x-bind:key="line.key">
-                                    <div class="ti-feedback-item-context-line">
-                                        <dt data-ti-keep x-text="line.name"></dt>
-                                        <dd x-text="line.value"></dd>
-                                    </div>
-                                </template>
-                            </dl>
-                        </template>
+                        <div class="ti-feedback-item-body">
+                            <p class="ti-feedback-item-text" x-text="item.text"></p>
+                            <template x-if="hasPicture( item )">
+                                <div class="ti-feedback-item-picture">
+                                    <button type="button" class="ti-btn sm ghost" @click="togglePicture( item )" x-bind:aria-expanded="pictureExpanded( item )"
+                                            data-ti-keep x-text="pictureButtonText( item )">Show the picture</button>
+                                    <template x-if="pictureShown( item )">
+                                        <img class="ti-feedback-item-picture-image" x-bind:src="pictureURL( item )"
+                                             x-text-label:alt="interface.feedback-inbox.picture-alt" alt="The picture of the screen the sender was on"/>
+                                    </template>
+                                </div>
+                            </template>
+                            <template x-if="contextLines( item ).length > 0">
+                                <dl class="ti-feedback-item-context">
+                                    <template x-for="line in contextLines( item )" x-bind:key="line.key">
+                                        <div class="ti-feedback-item-context-line">
+                                            <dt data-ti-keep x-text="line.name"></dt>
+                                            <dd x-text="line.value"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </template>
+                        </div>
                     </li>
                 </template>
             </ul>

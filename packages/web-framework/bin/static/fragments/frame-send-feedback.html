@@ -5,76 +5,104 @@
     print under the option says what was blanked in it (CA-544). Anonymous feedback never carries one: the picture of
     one's own screen would say who sent it.
 
+    A form (1.66.0, CA-626): the page head, a card for what it is and a card for what it says, each with the framework's
+    bar head, and the action bar at the foot of the page, its status the characters left and Send its primary action.
+
     The English on each element is what shows where the application's catalogue has no text for its key.
 
     Alpine runs in CSP mode: no inline style attributes and no optional chaining in expressions - the shaping is done
     in tiScreenSendFeedback before the values reach the template.
 -->
-<div class="ti-page ti-send-feedback" x-data="tiScreenSendFeedback">
+<div class="ti-page ti-send-feedback" data-screen-type="form" x-data="tiScreenSendFeedback">
 
     <!-- data-ti-keep (CA-551): a picture keeps the page's title, the kinds to choose from and the screen a problem
          names. The characters left is a number, which the small print promises to blank (the review pass). -->
-    <div class="ti-page-head">
-        <div class="ti-page-eyebrow" x-text-label="interface.send-feedback.eyebrow">To the administrators</div>
-        <h1 class="ti-page-title" data-ti-keep><span x-text="pageTitle.before">Send feedback</span><em x-text="pageTitle.em"></em><span x-text="pageTitle.after"></span></h1>
-        <p class="ti-page-subtitle" x-text-label="interface.send-feedback.intro">A suggestion, a problem you ran into, or something you liked: it goes to the people who run this application.</p>
-    </div>
+    <header class="ti-page-head">
+        <div class="ti-page-head-text">
+            <div class="ti-page-eyebrow" x-text-label="interface.send-feedback.eyebrow">To the administrators</div>
+            <h1 class="ti-page-title" data-ti-keep><span x-text="pageTitle.before">Send feedback</span><em x-text="pageTitle.em"></em><span x-text="pageTitle.after"></span></h1>
+            <p class="ti-page-subtitle" x-text-label="interface.send-feedback.intro">A suggestion, a problem you ran into, or something you liked: it goes to the people who run this application.</p>
+        </div>
+    </header>
 
     <template x-if="!sent">
-        <section class="ti-panel ti-feedback-form" aria-labelledby="ti-feedback-kind-title">
-            <h2 class="ti-feedback-label" id="ti-feedback-kind-title" x-text-label="interface.send-feedback.kind-title">What is it?</h2>
-            <div class="ti-feedback-kinds" role="radiogroup" aria-labelledby="ti-feedback-kind-title">
-                <template x-for="option in kinds" x-bind:key="option.kind">
-                    <label class="ti-feedback-kind" x-bind:for="option.id">
-                        <input type="radio" name="feedback-kind" x-bind:id="option.id" x-bind:value="option.kind" x-bind:checked="option.checked" @change="setKind( option.kind )"/>
-                        <span class="ti-feedback-kind-name" data-ti-keep x-text="option.name"></span>
-                        <span class="ti-feedback-kind-hint" data-ti-keep x-text="option.hint"></span>
-                    </label>
-                </template>
-            </div>
+        <div class="ti-send-feedback-body">
+            <section class="ti-card" aria-labelledby="ti-feedback-kind-title">
+                <div class="ti-panel-head bar">
+                    <div class="ti-panel-head-text">
+                        <h2 class="ti-panel-title" id="ti-feedback-kind-title" x-text-label="interface.send-feedback.kind-title">What is it?</h2>
+                    </div>
+                </div>
+                <div class="ti-feedback-section">
+                    <div class="ti-feedback-kinds" role="radiogroup" aria-labelledby="ti-feedback-kind-title">
+                        <template x-for="option in kinds" x-bind:key="option.kind">
+                            <label class="ti-feedback-kind" x-bind:for="option.id">
+                                <input type="radio" name="feedback-kind" x-bind:id="option.id" x-bind:value="option.kind" x-bind:checked="option.checked" @change="setKind( option.kind )"/>
+                                <span class="ti-feedback-kind-name" data-ti-keep x-text="option.name"></span>
+                                <span class="ti-feedback-kind-hint" data-ti-keep x-text="option.hint"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+            </section>
 
-            <label class="ti-feedback-label" for="ti-feedback-text" x-text-label="interface.send-feedback.text-label">Your feedback</label>
-            <textarea class="ti-textarea ti-feedback-text" id="ti-feedback-text" name="feedback-text" rows="7" maxlength="4000"
-                      x-bind:value="text" x-text-label:placeholder="interface.send-feedback.text-placeholder"
-                      placeholder="What happened, or what would help? For a problem, say what you were doing." @input="setText( $event.target.value )"></textarea>
-            <span class="ti-feedback-remaining" x-text="remainingText"></span>
+            <!-- The card's title is the text box's label, so a click on it puts the caret in the box. -->
+            <section class="ti-card" aria-labelledby="ti-feedback-text-title">
+                <div class="ti-panel-head bar">
+                    <div class="ti-panel-head-text">
+                        <h2 class="ti-panel-title" id="ti-feedback-text-title"><label for="ti-feedback-text" x-text-label="interface.send-feedback.text-label">Your feedback</label></h2>
+                    </div>
+                </div>
+                <div class="ti-feedback-section">
+                    <textarea class="ti-textarea ti-feedback-text" id="ti-feedback-text" name="feedback-text" rows="7" maxlength="4000"
+                              x-bind:value="text" x-text-label:placeholder="interface.send-feedback.text-placeholder"
+                              placeholder="What happened, or what would help? For a problem, say what you were doing." @input="setText( $event.target.value )"></textarea>
 
-            <p class="ti-feedback-context" data-ti-keep x-show="isProblem" x-text="contextText"></p>
+                    <p class="ti-feedback-context" data-ti-keep x-show="isProblem" x-text="contextText"></p>
 
-            <label class="ti-feedback-anonymous" for="ti-feedback-anonymous">
-                <input type="checkbox" id="ti-feedback-anonymous" name="feedback-anonymous" x-bind:checked="anonymous" @change="setAnonymous( $event.target.checked )"/>
-                <span>
-                    <span class="ti-feedback-anonymous-name" x-text-label="interface.send-feedback.anonymous">Send anonymously</span>
-                    <span class="ti-feedback-anonymous-hint" x-text-label="interface.send-feedback.anonymous-hint">Your name is not kept with it, so nobody can reply to you or ask you about it.</span>
-                </span>
-            </label>
-
-            <template x-if="hasPicture">
-                <div class="ti-feedback-picture">
-                    <label class="ti-feedback-anonymous" for="ti-feedback-picture">
-                        <input type="checkbox" id="ti-feedback-picture" name="feedback-picture" x-bind:checked="attachPicture" x-bind:disabled="anonymous" @change="setAttachPicture( $event.target.checked )"/>
+                    <label class="ti-feedback-option" for="ti-feedback-anonymous">
+                        <input type="checkbox" id="ti-feedback-anonymous" name="feedback-anonymous" x-bind:checked="anonymous" @change="setAnonymous( $event.target.checked )"/>
                         <span>
-                            <span class="ti-feedback-anonymous-name" x-text-label="interface.send-feedback.picture">Attach a picture of the screen you were on</span>
-                            <small class="ti-feedback-picture-note" x-text-label="interface.send-feedback.picture-note">Names, numbers and anything typed are blanked out before the picture is taken, and it shows only what was on the screen. Look at it before you send.</small>
-                            <small class="ti-feedback-picture-note" x-show="anonymous" x-text-label="interface.send-feedback.picture-anonymous">A picture can show who you are, so anonymous feedback is sent without one.</small>
+                            <span class="ti-feedback-option-name" x-text-label="interface.send-feedback.anonymous">Send anonymously</span>
+                            <span class="ti-feedback-option-hint" x-text-label="interface.send-feedback.anonymous-hint">Your name is not kept with it, so nobody can reply to you or ask you about it.</span>
                         </span>
                     </label>
-                    <img class="ti-feedback-picture-preview" x-show="attachPicture" x-bind:src="pictureURL"
-                         x-text-label:alt="interface.send-feedback.picture-alt" alt="The picture of the screen that will be sent"/>
-                </div>
-            </template>
 
-            <div class="ti-feedback-actions">
-                <button type="button" class="ti-btn primary" x-bind:disabled="!canSend" @click="send()" x-text-label="interface.send-feedback.send">Send</button>
+                    <template x-if="hasPicture">
+                        <div class="ti-feedback-picture">
+                            <label class="ti-feedback-option" for="ti-feedback-picture">
+                                <input type="checkbox" id="ti-feedback-picture" name="feedback-picture" x-bind:checked="attachPicture" x-bind:disabled="anonymous" @change="setAttachPicture( $event.target.checked )"/>
+                                <span>
+                                    <span class="ti-feedback-option-name" x-text-label="interface.send-feedback.picture">Attach a picture of the screen you were on</span>
+                                    <small class="ti-feedback-picture-note" x-text-label="interface.send-feedback.picture-note">Names, numbers and anything typed are blanked out before the picture is taken, and it shows only what was on the screen. Look at it before you send.</small>
+                                    <small class="ti-feedback-picture-note" x-show="anonymous" x-text-label="interface.send-feedback.picture-anonymous">A picture can show who you are, so anonymous feedback is sent without one.</small>
+                                </span>
+                            </label>
+                            <img class="ti-feedback-picture-preview" x-show="attachPicture" x-bind:src="pictureURL"
+                                 x-text-label:alt="interface.send-feedback.picture-alt" alt="The picture of the screen that will be sent"/>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- The page's one action bar: the characters left, and Send. -->
+            <div class="ti-action-bar">
+                <span class="ti-action-bar-status" x-text="remainingText"></span>
+                <div class="ti-action-bar-actions">
+                    <button type="button" class="ti-btn primary" x-bind:disabled="!canSend" @click="send()" x-text-label="interface.send-feedback.send">Send</button>
+                </div>
             </div>
-        </section>
+        </div>
     </template>
 
     <template x-if="sent">
-        <section class="ti-panel ti-feedback-sent">
-            <h2 class="ti-feedback-sent-title" x-text-label="interface.send-feedback.sent-title">Thank you</h2>
-            <p class="ti-feedback-sent-text" x-text-label="interface.send-feedback.sent-text">Your feedback has reached the administrators.</p>
-            <button type="button" class="ti-btn" @click="another()" x-text-label="interface.send-feedback.another">Send more feedback</button>
+        <section class="ti-card ti-feedback-sent" role="status">
+            <div class="ti-empty-state">
+                <div class="ti-empty-state-icon" aria-hidden="true"><span class="ti-icon check-circle xl"></span></div>
+                <div class="ti-empty-state-title" x-text-label="interface.send-feedback.sent-title">Thank you</div>
+                <div class="ti-empty-state-desc" x-text-label="interface.send-feedback.sent-text">Your feedback has reached the administrators.</div>
+                <button type="button" class="ti-btn" @click="another()" x-text-label="interface.send-feedback.another">Send more feedback</button>
+            </div>
         </section>
     </template>
 

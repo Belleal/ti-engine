@@ -2,6 +2,40 @@
 
 This document will contain the list of changes made to the framework. The format is based on the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 
+## Version 1.66.0
+
+* feat(web-framework)!: **the framework's own screens on the screen standard** (CA-626; design record
+  `docs/superpowers/specs/2026-12-15-web-framework-screen-parts-design.md`, §8). What's new, Send feedback and Feedback
+  (1.56.0, CA-528) were drawn from classes of their own, so beside an application's screens they read as three others: a
+  panel padded by its own rule, Send inside the form, the status filters a row of loose buttons, a sender a bold line.
+  Each now names its type on its root (`data-screen-type`) and is built from the parts:
+  * **What's new is a reading page**: the page head (`ti-page-head-text`), then a card per release with the bar head,
+    its version and date the head's subtitle (the head's own `ti-whats-new-meta` line is gone) and its notes in ruled
+    rows; the release this deployment runs keeps the accent rule along its top. Loading is the empty state in a card;
+  * **Send feedback is a form**: a card for what it is and a card for what it says, each under the bar head (the text
+    card's title is the text box's label), and the action bar at the foot, its status the characters left and Send its
+    one primary action. The thanks is the empty state in a card;
+  * **Feedback is a list**: the status filter (`ti-segmented`) and the kind on the toolbar card, then a card per item,
+    its sender a person chip (`ti-person`: their initials on a tone seeded by their name, or a plain avatar for
+    anonymous feedback) in the bar head beside the kind and the status. Nothing sent yet, nothing matching and loading are each
+    the empty state in a card. The component gains `avatarStyle( item )`, `initialsOf( item )` and `isAnonymous( item )`;
+    a picture sent with feedback blanks the initials, as it does the name;
+  * the screens' own rules move to the end of the stylesheet, after the parts, where they are held to tokens. Retired:
+    `ti-whats-new-meta`, `-version`, `ti-feedback-form`, `-label`, `-remaining`, `-actions`, `-sent-title`, `-sent-text`,
+    `-anonymous` (now `ti-feedback-option`), `-filters`, `-statuses`, `-filter-label`, `-none`, `-item-head`,
+    `-item-sender` and `-item-date`. The dashboard notice, `ti-whats-new-notice`, is unchanged.
+
+  Breaking only for an application that styled one of the retired classes. What's new and Send feedback read at 880px,
+  centred, as the standard's reading pages and forms do; Feedback takes the content's width.
+
+* fix(web-framework): **three parts, as the framework's screens found them**:
+  * a page head with no actions is a column, where the text's `flex: 1 1 360px` was a height: the head stood 360px tall
+    over an empty band (measured in Chromium). The basis now applies only in a head that is a row;
+  * a heading as a card head's title (`.ti-panel-head-text > .ti-panel-title` on an h1 to h6) kept its user agent's
+    margins, two lines more in every head; it has none now;
+  * the segmented control on a toolbar keeps its width (`flex: none`), so a filter of five ran out of the card on a
+    phone; on a toolbar it now wraps, a second line under the first.
+
 ## Version 1.65.0
 
 * feat(web-framework): **the slot grid, a week of times** (CA-625; design record

@@ -134,6 +134,7 @@ const BLANKED = [
     [ "frame-feedback-inbox.html", "choice.name", "an option of a select, whose value the picture blanks anyway" ],
     [ "frame-feedback-inbox.html", "option.name", "an option of a select, whose value the picture blanks anyway" ],
     [ "frame-feedback-inbox.html", "senderText( item )", "who sent it" ],
+    [ "frame-feedback-inbox.html", "initialsOf( item )", "who sent it, as their initials" ],
     [ "frame-feedback-inbox.html", "dateText( item )", "when" ],
     [ "frame-feedback-inbox.html", "item.text", "what they wrote" ],
     [ "frame-feedback-inbox.html", "line.value", "their browser, version and screen" ]
