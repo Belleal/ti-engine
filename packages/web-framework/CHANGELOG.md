@@ -14,6 +14,13 @@ This document will contain the list of changes made to the framework. The format
   values, and `cspHeaderHandler` writes a byte-identical `Content-Security-Policy`, over HTTPS and over plain HTTP,
   with and without an application's source additions.
 
+* fix(web-framework): **the clock option's type, for TypeScript 7.1.2.** `npm run check:types` failed on `master` itself
+  once TypeScript 7.1.2 (published 2026-12-17, a day after the last green run) was installed: it reads a documented
+  `options.now` into the constructor's type, and `{function(): number}` parsed as a member named `""`, so
+  `EmailLink` and `NotificationService` regenerated with `"": Function` in their options. The two tags are now
+  `{() => number}`, and the two declarations carry the options' real shape (`now?: () => number`, with `home` and
+  `drainOnNotify`) where they had `Object`. Nothing at run time changed.
+
 ## Version 1.66.0
 
 * feat(web-framework)!: **the framework's own screens on the screen standard** (CA-626; design record
