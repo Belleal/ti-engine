@@ -47,10 +47,13 @@ declare class NotificationService {
     /**
      * @constructor
      * @param {Object} [options] For tests; an application uses {@link NotificationService.instance}.
-     * @param {function(): number} [options.now] The clock, in milliseconds.
+     * @param {() => number} [options.now] The clock, in milliseconds.
      * @param {boolean} [options.drainOnNotify] Whether a queued notice starts a dispatcher pass. `true` unless stated.
      */
-    constructor(options?: Object);
+    constructor(options?: {
+        now?: () => number;
+        drainOnNotify?: boolean;
+    });
     /**
      * Applies the deployment's settings: the transport, the sender and the base of every link. The web server calls
      * this once, while it is constructed, from the `notifications` section of its configuration and `publicUrl`.

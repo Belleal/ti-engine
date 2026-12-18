@@ -28,8 +28,8 @@ the header block verbatim from an existing file in the same package.
 ti-engine/                         npm workspace root (v1.3.1; workspaces = packages/*)
 ├── packages/
 │   ├── core/          v1.23.0     Framework foundation (pluggable cache backend — Redis or HTTP, optional messaging, lifecycle, utils) + the D1 state service + the deployment's time zone + a roster of running provider instances, so a call to a stopped service fails at once + shipped TypeScript declarations + a label catalogue in layers (core, each framework package, the application) + a message trace that keeps no token or parameter, one expiring list per chain
-│   ├── web-framework/ v1.66.0     Express server + auth (incl. real local auth, per-provider allowed domains, sign-in with a link sent by e-mail) + admin config-management + config drift + Profile/About + ti-charts + role gate + TI_WEB_* env overrides + /health + route seams + content-addressed immutable fragments + opt-in Server-Timing + start-up gate + busy indicator + CSP source additions + no overscroll bounce + the sidebar as a drawer on a narrow screen + the interface language chosen on the sign-in screen + a config change's author by name + only the newest screen lands in `#ti-content` + e-mail notices raised by configurable rules over events, with editable texts, a branded HTML layout, attached files and a per-deployment interval for what waits + scheduled jobs + What's new and Feedback screens an application turns on, Feedback with a picture of the screen, personal information blanked + a page left open across a release reloads at a safe moment + sessions that can be held in the process + its own label catalogue laid under the application's + the shell at a home other than `/` + session hooks that may read a store + Entra's object ID on the session + the screen parts every screen and module builds from + a slot grid, a week of times + its own three screens on the screen standard
-│   ├── web-content/   v0.5.4      Content-publishing engine — path-index routing, deny-by-default visibility, SEO documents, feeds, email capture with an optional Turnstile check (WIP)
+│   ├── web-framework/ v1.66.1     Express server + auth (incl. real local auth, per-provider allowed domains, sign-in with a link sent by e-mail) + admin config-management + config drift + Profile/About + ti-charts + role gate + TI_WEB_* env overrides + /health + route seams + content-addressed immutable fragments + opt-in Server-Timing + start-up gate + busy indicator + CSP source additions + no overscroll bounce + the sidebar as a drawer on a narrow screen + the interface language chosen on the sign-in screen + a config change's author by name + only the newest screen lands in `#ti-content` + e-mail notices raised by configurable rules over events, with editable texts, a branded HTML layout, attached files and a per-deployment interval for what waits + scheduled jobs + What's new and Feedback screens an application turns on, Feedback with a picture of the screen, personal information blanked + a page left open across a release reloads at a safe moment + sessions that can be held in the process + its own label catalogue laid under the application's + the shell at a home other than `/` + session hooks that may read a store + Entra's object ID on the session + the screen parts every screen and module builds from + a slot grid, a week of times + its own three screens on the screen standard
+│   ├── web-content/   v0.5.5      Content-publishing engine — path-index routing, deny-by-default visibility, SEO documents, feeds, email capture with an optional Turnstile check (WIP)
 │   ├── cloudflare/    v0.6.1      The Cloudflare edge — the Worker in front of an application's container, assembled: scanner probes answered there, forwarding headers made true, the container's environment and egress, the order every request is decided in, the mail relay and the jobs cron, and the template a new application copies (WIP)
 │   └── tester/        v1.3.5      Reference/example service implementation + the docker-build target
 ├── .github/workflows/             ci.yml (lint/test/build) · codeql-analysis.yml · npm-publish.yml · cla.yml
@@ -52,8 +52,8 @@ The out-of-repository consumer, `competence`, depends on `core` + `web-framework
 Node: **develop on Node 24, the current LTS.** `.nvmrc` names it, and `ci.yml` and `npm-publish.yml` read it from
 there through `node-version-file`, so the version is written once (CA-403). The `engines` floors are a different
 thing — what a *consumer* may run, not what this repository is developed on: the workspace root requires
-**`>=20.19.0`**; `core`, `web-content` and `cloudflare` require `>=20.12` (core because of native
-`process.loadEnvFile`, adopted in core 1.7.0); `web-framework` declares `>=20`.
+**`>=20.19.0`**; `core` and `cloudflare` require `>=20.12` (core because of native `process.loadEnvFile`, adopted in
+core 1.7.0); `web-framework` (1.66.1) and `web-content` (0.5.5) require **`>=22`**, because Helmet 9 does.
 
 **A green run on another major proves less than it looks.** Node 22's runner exits 0 when a `describe` callback
 throws — it prints `✖` against the suite and still reports `fail 0` — where 24's fails the run, so a suite that
@@ -441,7 +441,7 @@ npm test    # node --test — 323 tests / 72 suites: 32 test files, plus the ele
 
 ---
 
-## Package: web-framework (v1.66.0)
+## Package: web-framework (v1.66.1)
 
 **Role**: Express.js web server + authentication layer + a reusable **admin config-management subsystem** for web-facing UIs + a CSP-safe **charting primitive library** (`ti-charts.js`) + the container-deployment surface (`TI_WEB_*` env overrides, `GET /health`) and the **route-registration seams** (1.17.0) a subclass uses to mount its own routes — what `web-content` is built on.
 
@@ -479,7 +479,7 @@ npm test    # node --test — 323 tests / 72 suites: 32 test files, plus the ele
 
 **Public exports** (`package.json` `exports`) — **ten**: `./config-management` (config-service), `./web-application` (web-app-manager), `./web-server`, `./authorization`, `./config-drift`, `./definitions`, since 1.52.0 `./notifications` and `./jobs`, and since 1.56.0 `./whats-new` and `./feedback`. `./authorization`, `./config-drift` and `./definitions` are easy to forget and a consumer does import them: competence reaches for `./authorization` and `./config-drift` directly. Anything not on this list fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`, so **adding a module a consumer needs means adding its `exports` entry** — that is the API surface, and changing it is a breaking change for every consumer.
 
-**Since the skill's last sync (1.25.1 → 1.66.0):**
+**Since the skill's last sync (1.25.1 → 1.66.1):**
 - **The framework's own screens on the standard** (1.66.0, CA-626; the same design record, §8). What's new is a
   `reading` page, Send feedback a `form` and Feedback a `list`, each naming its type in `data-screen-type` and built from
   the parts: the page head (no help link: the framework knows no application's Help), cards under `ti-panel-head bar`,
@@ -1458,9 +1458,9 @@ npm test    # node --test — 323 tests / 72 suites: 32 test files, plus the ele
 
 ---
 
-## Package: web-content (v0.5.4 — WIP)
+## Package: web-content (v0.5.5 — WIP)
 
-**Role**: A **content-publishing engine** — turns registered content sources into a public, server-rendered website: path-index routing, deny-by-default visibility, SEO documents (canonical / `hreflang` / Open Graph / JSON-LD), feeds, and email capture. Layered on `web-framework` the way competence is, but **public-by-default** instead of protect-by-default: it is the first consumer of the 1.17.0 route seams and needs web-framework **≥ 1.17.0**. Node `>= 20.12`. Built for the standalone author's site, which lives outside this repo (its own specs are referenced as `Site/docs/`).
+**Role**: A **content-publishing engine** — turns registered content sources into a public, server-rendered website: path-index routing, deny-by-default visibility, SEO documents (canonical / `hreflang` / Open Graph / JSON-LD), feeds, and email capture. Layered on `web-framework` the way competence is, but **public-by-default** instead of protect-by-default: it is the first consumer of the 1.17.0 route seams and needs web-framework **≥ 1.17.0**. Node `>= 22`. Built for the standalone author's site, which lives outside this repo (its own specs are referenced as `Site/docs/`).
 
 > **Status: 0.x, work in progress** — module surface and API are still settling. Design record + phased plan: `design/author-site-engine.md`. This is a **library**: no `start`/`build` script (only `test`), and a consuming site does the wiring.
 

@@ -463,7 +463,7 @@ class NotificationService {
     /**
      * @constructor
      * @param {Object} [options] For tests; an application uses {@link NotificationService.instance}.
-     * @param {function(): number} [options.now] The clock, in milliseconds.
+     * @param {() => number} [options.now] The clock, in milliseconds.
      * @param {boolean} [options.drainOnNotify] Whether a queued notice starts a dispatcher pass. `true` unless stated.
      */
     constructor( options = {} ) {

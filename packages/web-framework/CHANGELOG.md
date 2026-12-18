@@ -2,6 +2,25 @@
 
 This document will contain the list of changes made to the framework. The format is based on the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 
+## Version 1.66.1
+
+* build(deps): **Helmet 9.0.0** (`^8.3.0` → `^9.0.0`; Dependabot #232). Helmet 9 requires Node 22 or newer, so this
+  package's `engines.node` moves from `>=20.0.0` to `>=22.0.0`: an install on Node 20 now warns where it would have
+  started and failed later; web-content, which runs on it, moves to the same floor in 0.5.5. Helmet 9's other breaking changes do not touch the framework: a Content-Security-Policy
+  directive must be a string, an array or a `Set` (`cspHeaderHandler` builds arrays throughout, and passes `null` to
+  drop `upgrade-insecure-requests`), the Strict-Transport-Security `max-age` must stay under about 100 years (the
+  default is one), and an empty `Referrer-Policy` is refused (the default is `no-referrer`). Measured against the
+  installed 8.3.1 and 9.0.0: `helmet( { contentSecurityPolicy: false } )` writes the same eleven headers with the same
+  values, and `cspHeaderHandler` writes a byte-identical `Content-Security-Policy`, over HTTPS and over plain HTTP,
+  with and without an application's source additions.
+
+* fix(web-framework): **the clock option's type, for TypeScript 7.1.2.** `npm run check:types` failed on `master` itself
+  once TypeScript 7.1.2 (published 2026-12-17, a day after the last green run) was installed: it reads a documented
+  `options.now` into the constructor's type, and `{function(): number}` parsed as a member named `""`, so
+  `EmailLink` and `NotificationService` regenerated with `"": Function` in their options. The two tags are now
+  `{() => number}`, and the two declarations carry the options' real shape (`now?: () => number`, with `home` and
+  `drainOnNotify`) where they had `Object`. Nothing at run time changed.
+
 ## Version 1.66.0
 
 * feat(web-framework)!: **the framework's own screens on the screen standard** (CA-626; design record

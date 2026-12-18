@@ -64,10 +64,13 @@ declare class EmailLink {
      * @param {SettingsAuthEmailLink} [settings] `auth.emailLink`, its `allowedDomains` already normalized by
      *        {@link AuthManager.toDomainList}, which is the one place a domain list is read.
      * @param {Object} [options]
-     * @param {function(): number} [options.now] The clock, in milliseconds. For tests.
+     * @param {() => number} [options.now] The clock, in milliseconds. For tests.
      * @param {string} [options.home] The application's home, where the sign-in page is (CA-584): `/` unless given.
      */
-    constructor(settings?: SettingsAuthEmailLink, options?: Object);
+    constructor(settings?: SettingsAuthEmailLink, options?: {
+        now?: () => number;
+        home?: string;
+    });
     /**
      * The settings in effect, after the defaults and the checks of {@link EmailLink.resolveSettings}.
      *

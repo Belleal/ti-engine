@@ -175,3 +175,10 @@ Content-Security-Policy can admit its frame.
   case-sensitively while Express routes case-insensitively, so `/ADMIN/config/...` was declared public and reached the
   admin routes past the framework's sign-in check, stopped only by their own role check (401, measured). It ignores
   case now.
+
+## Version 0.5.5
+
+* build(deps): **Node 22 or newer**, to match the framework it runs on (with web-framework 1.66.1). `engines.node`
+  moves from `>=20.12.0` to `>=22.0.0`, because web-framework 1.66.1 takes Helmet 9, which requires Node 22, and this
+  package's `@ti-engine/web-framework` range is `*`, so an install on Node 20 now resolves a framework it cannot run
+  on. No source changed.
