@@ -1,6 +1,6 @@
 {
   "name": "@ti-engine/web-content",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "A content-publishing engine for ti-engine sites: path-index routing, deny-by-default content visibility, SEO document rendering, feeds, and email capture, layered on @ti-engine/web-framework. NOTICE: This is a work in progress and the full architecture, design, and functionality are not yet available!",
   "keywords": [
     "cms",
@@ -249,7 +249,7 @@
   },
   "homepage": "https://github.com/Belleal/ti-engine/tree/master/packages/web-content#readme",
   "engines": {
-    "node": ">=20.12.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "test": "node --test test/*.test.js",

@@ -6,7 +6,7 @@ This document will contain the list of changes made to the framework. The format
 
 * build(deps): **Helmet 9.0.0** (`^8.3.0` → `^9.0.0`; Dependabot #232). Helmet 9 requires Node 22 or newer, so this
   package's `engines.node` moves from `>=20.0.0` to `>=22.0.0`: an install on Node 20 now warns where it would have
-  started and failed later. Helmet 9's other breaking changes do not touch the framework: a Content-Security-Policy
+  started and failed later; web-content, which runs on it, moves to the same floor in 0.5.5. Helmet 9's other breaking changes do not touch the framework: a Content-Security-Policy
   directive must be a string, an array or a `Set` (`cspHeaderHandler` builds arrays throughout, and passes `null` to
   drop `upgrade-insecure-requests`), the Strict-Transport-Security `max-age` must stay under about 100 years (the
   default is one), and an empty `Referrer-Policy` is refused (the default is `no-referrer`). Measured against the
