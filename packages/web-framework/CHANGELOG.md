@@ -2,6 +2,18 @@
 
 This document will contain the list of changes made to the framework. The format is based on the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 
+## Version 1.66.1
+
+* build(deps): **Helmet 9.0.0** (`^8.3.0` → `^9.0.0`; Dependabot #232). Helmet 9 requires Node 22 or newer, so this
+  package's `engines.node` moves from `>=20.0.0` to `>=22.0.0`: an install on Node 20 now warns where it would have
+  started and failed later. Helmet 9's other breaking changes do not touch the framework: a Content-Security-Policy
+  directive must be a string, an array or a `Set` (`cspHeaderHandler` builds arrays throughout, and passes `null` to
+  drop `upgrade-insecure-requests`), the Strict-Transport-Security `max-age` must stay under about 100 years (the
+  default is one), and an empty `Referrer-Policy` is refused (the default is `no-referrer`). Measured against the
+  installed 8.3.1 and 9.0.0: `helmet( { contentSecurityPolicy: false } )` writes the same eleven headers with the same
+  values, and `cspHeaderHandler` writes a byte-identical `Content-Security-Policy`, over HTTPS and over plain HTTP,
+  with and without an application's source additions.
+
 ## Version 1.66.0
 
 * feat(web-framework)!: **the framework's own screens on the screen standard** (CA-626; design record
